@@ -1,7 +1,3 @@
-// ========================================================
-// CodeMorph - Standalone Authentication Script (auth.html)
-// Pure Light Theme • Tab Switching • Validation • Session
-// ========================================================
 
 document.addEventListener('DOMContentLoaded', () => {
     // Auth Tabs & Forms
@@ -29,20 +25,14 @@ document.addEventListener('DOMContentLoaded', () => {
     const githubAuthBtn = document.getElementById('github-auth-btn');
     const googleAuthBtn = document.getElementById('google-auth-btn');
     const forgotPasswordLink = document.getElementById('forgot-password-link');
-    const toast = document.getElementById('toast');
 
     // --------------------------------------------------------
     // Toast Notification System
     // --------------------------------------------------------
-    let toastTimeout;
     function showToast(message, type = 'info') {
-        if (!toast) return;
-        clearTimeout(toastTimeout);
-        toast.textContent = message;
-        toast.className = `toast show ${type}`;
-        toastTimeout = setTimeout(() => {
-            toast.className = 'toast hidden';
-        }, 3200);
+        if (window.CodeMorphUI && window.CodeMorphUI.showToast) {
+            window.CodeMorphUI.showToast(message, type);
+        }
     }
 
     // --------------------------------------------------------

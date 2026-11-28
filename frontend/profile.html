@@ -18,7 +18,7 @@
         <div class="sidebar-header">
             <a href="index.html" class="brand-link">
                 <div class="brand-mark">
-                    <img src="logo.svg" alt="CodeMorph Logo" class="logo-img">
+                    <img src="logo.svg" alt="CodeMorph Logo" class="logo-img" draggable="false">
                 </div>
                 <span class="brand-text">Code<span>Morph</span></span>
             </a>
@@ -123,6 +123,7 @@
     <!-- Interactive Toast Notification -->
     <div id="toast" class="toast hidden"></div>
 
+    <script src="ui.js"></script>
     <script>
         document.addEventListener('DOMContentLoaded', () => {
             // Hydrate profile data from localStorage if available
@@ -146,16 +147,10 @@
             }
 
             // Toast helper
-            const toast = document.getElementById('toast');
-            let toastTimeout;
             function showToast(message, type = 'info') {
-                if (!toast) return;
-                clearTimeout(toastTimeout);
-                toast.textContent = message;
-                toast.className = `toast show ${type}`;
-                toastTimeout = setTimeout(() => {
-                    toast.className = 'toast hidden';
-                }, 3000);
+                if (window.CodeMorphUI && window.CodeMorphUI.showToast) {
+                    window.CodeMorphUI.showToast(message, type);
+                }
             }
 
             // Navigation placeholders

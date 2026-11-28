@@ -1,8 +1,3 @@
-// ========================================================
-// CodeMorph - Frontend Converter Script
-// Pure Light Theme • Dynamic Filenames • Shortcuts • Engine
-// ========================================================
-
 document.addEventListener('DOMContentLoaded', () => {
     // DOM Elements - Converter
     const sourceCode = document.getElementById('source-code');
@@ -27,21 +22,12 @@ document.addEventListener('DOMContentLoaded', () => {
     const targetStats = document.getElementById('target-stats');
     const conversionStatus = document.getElementById('conversion-status');
     const loadingOverlay = document.getElementById('loading-overlay');
-    const toast = document.getElementById('toast');
     const historyCountBadge = document.getElementById('history-count-badge');
-    const morphStreakCount = document.getElementById('morph-streak-count');
-    const morphStreakBar = document.getElementById('morph-streak-bar');
-    const quickMorphChips = document.querySelectorAll('.quick-morph-chip');
 
     let sessionConversions = 0;
     function incrementConversionCounter() {
         sessionConversions++;
         if (historyCountBadge) historyCountBadge.textContent = sessionConversions;
-        if (morphStreakCount) morphStreakCount.textContent = sessionConversions;
-        if (morphStreakBar) {
-            const pct = Math.min(100, Math.max(8, sessionConversions * 15));
-            morphStreakBar.style.width = `${pct}%`;
-        }
     }
 
     // Sidebar & Navigation feedback
@@ -289,14 +275,10 @@ int main() {
         });
     }
 
-    let toastTimeout;
     function showToast(message, type = 'info') {
-        clearTimeout(toastTimeout);
-        toast.textContent = message;
-        toast.className = `toast show ${type}`;
-        toastTimeout = setTimeout(() => {
-            toast.className = 'toast hidden';
-        }, 3200);
+        if (window.CodeMorphUI && window.CodeMorphUI.showToast) {
+            window.CodeMorphUI.showToast(message, type);
+        }
     }
 
     function convertCode() {
@@ -592,24 +574,10 @@ int main() {
         showToast(`Target language: ${targetLang.value.toUpperCase()}`, 'info');
     });
 
-    // Quick Morph sidebar preset chips
-    quickMorphChips.forEach(chip => {
-        chip.addEventListener('click', () => {
-            const from = chip.getAttribute('data-from');
-            const to = chip.getAttribute('data-to');
-            sourceLang.value = from;
-            targetLang.value = to;
-            updateFilenames();
-            loadSampleCode();
-            convertCode();
-        });
-    });
-
     // Initialize
     updateFilenames();
     updateLineNumbers(sourceCode, sourceGutter);
     updateLineNumbers(targetCode, targetGutter);
     updateStats(sourceCode, sourceStats);
     updateStats(targetCode, targetStats);
-    loadSampleCode();
 });
