@@ -1,0 +1,78 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" width="512" height="512" fill="none">
+  <defs>
+    <!-- Bright Scarlet to Crimson to Blood Red Gradient for C-Ribbon -->
+    <linearGradient id="cRibbonGrad" x1="145" y1="145" x2="275" y2="270" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#ff4d6d"/>
+      <stop offset="55%" stop-color="#dc143c"/>
+      <stop offset="100%" stop-color="#991b1b"/>
+    </linearGradient>
+
+    <!-- Blood Red to Crimson to Rose-Crimson Highlight for M-Ribbon -->
+    <linearGradient id="mRibbonGrad" x1="225" y1="145" x2="345" y2="245" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#991b1b"/>
+      <stop offset="45%" stop-color="#dc143c"/>
+      <stop offset="80%" stop-color="#ff758f"/>
+      <stop offset="100%" stop-color="#e11d48"/>
+    </linearGradient>
+
+    <!-- Right Vertical Leg Gradient (Deep Maroon / Blood Red 3D Fold) -->
+    <linearGradient id="mLegGrad" x1="335" y1="165" x2="335" y2="270" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#e11d48"/>
+      <stop offset="55%" stop-color="#9f1239"/>
+      <stop offset="100%" stop-color="#590d22"/>
+    </linearGradient>
+
+    <!-- Wordmark "_Morph" Crimson to Maroon Gradient -->
+    <linearGradient id="morphTextGrad" x1="255" y1="325" x2="418" y2="345" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#ff4d6d"/>
+      <stop offset="50%" stop-color="#dc143c"/>
+      <stop offset="100%" stop-color="#881337"/>
+    </linearGradient>
+  </defs>
+
+  <!-- Background intentionally blank (transparent) -->
+
+  <!-- CM Folded Ribbon Mark -->
+  <g>
+    <!-- M-Ribbon Back/Middle Fold -->
+    <path d="M222 158 L234 140 C240 132 250 132 257 139 L292 174 C296 178 302 178 307 174 L331 153 C341 144 356 151 356 165 L356 248 C356 254 352 259 346 262 L332 268 C324 272 316 266 316 257 L316 196 L297 210 C288 217 276 216 268 208 L222 158 Z"
+          fill="url(#mRibbonGrad)"/>
+
+    <!-- M-Ribbon Right Leg 3D Fold Shadow -->
+    <path d="M356 165 C356 156 348 150 340 151 L316 196 L316 257 C316 266 324 272 332 268 L346 262 C352 259 356 254 356 248 Z"
+          fill="url(#mLegGrad)"/>
+
+    <!-- C-Ribbon Main Sweep -->
+    <path d="M244 136 C238 134 229 133 220 135 C172 144 144 185 151 226 C158 265 196 286 244 273 C257 269 268 262 278 253 C283 249 283 242 278 238 L260 223 C256 220 250 220 245 224 C236 232 224 236 212 234 C194 231 184 216 187 198 C190 181 205 167 224 162 L244 136 Z"
+          fill="url(#cRibbonGrad)"/>
+
+    <!-- Code Symbol "</>" Inside C -->
+    <g stroke="#ff4d6d" stroke-width="5.5" stroke-linecap="round" stroke-linejoin="round">
+      <!-- "<" -->
+      <path d="M208 197 L195 206 L208 215"/>
+      <!-- "/" -->
+      <line x1="227" y1="192" x2="217" y2="220"/>
+      <!-- ">" -->
+      <path d="M236 197 L249 206 L236 215"/>
+    </g>
+  </g>
+
+  <!-- Wordmark: Code_Morph -->
+  <text x="256" y="346"
+        text-anchor="middle"
+        font-family="'Plus Jakarta Sans', 'Nunito', 'Arial Rounded MT Bold', -apple-system, BlinkMacSystemFont, sans-serif"
+        font-size="56"
+        font-weight="800"
+        letter-spacing="-1">
+    <tspan fill="#ffffff">Code</tspan><tspan fill="url(#morphTextGrad)">_Morph</tspan>
+  </text>
+
+  <!-- Tagline: CONVERT • DEBUG • CREATE -->
+  <g font-family="'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, sans-serif" font-size="13" font-weight="600" letter-spacing="3.5" fill="#d1d5db">
+    <text x="163" y="388" text-anchor="middle">CONVERT</text>
+    <circle cx="218" cy="383.5" r="2.5" fill="#dc143c"/>
+    <text x="262" y="388" text-anchor="middle">DEBUG</text>
+    <circle cx="305" cy="383.5" r="2.5" fill="#9f1239"/>
+    <text x="355" y="388" text-anchor="middle">CREATE</text>
+  </g>
+</svg>

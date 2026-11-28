@@ -183,13 +183,14 @@ document.addEventListener('DOMContentLoaded', () => {
                 submitBtn.disabled = false;
                 submitBtn.innerHTML = `<span>Sign In to CodeMorph</span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="5" y1="12" x2="19" y2="12"/><polyline points="12 5 19 12 12 19"/></svg>`;
 
+                const isDefaultUser = email.toLowerCase() === 'ashutosh110405@gmail.com';
                 const nameFromEmail = email.split('@')[0];
                 const cleanName = nameFromEmail.charAt(0).toUpperCase() + nameFromEmail.slice(1);
                 const userObj = {
                     isLoggedIn: true,
-                    name: cleanName === 'Neel.vidar' ? 'Neel J. Vidar' : cleanName,
+                    name: isDefaultUser ? 'Ashutosh Uttekar' : cleanName,
                     email: email,
-                    initials: cleanName.slice(0, 2).toUpperCase()
+                    initials: isDefaultUser ? 'AU' : cleanName.slice(0, 2).toUpperCase()
                 };
 
                 localStorage.setItem('codemorph_user', JSON.stringify(userObj));

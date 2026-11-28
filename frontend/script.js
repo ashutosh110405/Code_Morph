@@ -1,6 +1,6 @@
 // ========================================================
 // CodeMorph - Frontend Converter Script
-// Pure Light Theme • Live Line Numbering • Conversion Engine
+// Pure Light Theme • Dynamic Filenames • Shortcuts • Engine
 // ========================================================
 
 document.addEventListener('DOMContentLoaded', () => {
@@ -11,19 +11,38 @@ document.addEventListener('DOMContentLoaded', () => {
     const targetGutter = document.getElementById('target-gutter');
     const sourceLang = document.getElementById('source-lang');
     const targetLang = document.getElementById('target-lang');
+    const sourceFilename = document.getElementById('source-filename');
+    const targetFilename = document.getElementById('target-filename');
     const convertBtn = document.getElementById('convert-btn');
-    const morphBtn = document.getElementById('morph-btn');
     const sampleBtn = document.getElementById('sample-btn');
     const clearBtn = document.getElementById('clear-btn');
+    const pasteBtn = document.getElementById('paste-btn');
     const copySourceBtn = document.getElementById('copy-source-btn');
     const copyTargetBtn = document.getElementById('copy-target-btn');
+    const downloadSourceBtn = document.getElementById('download-source-btn');
     const downloadBtn = document.getElementById('download-btn');
     const swapBtn = document.getElementById('swap-btn');
+    const preserveCommentsCheckbox = document.getElementById('preserve-comments');
     const sourceStats = document.getElementById('source-stats');
     const targetStats = document.getElementById('target-stats');
     const conversionStatus = document.getElementById('conversion-status');
     const loadingOverlay = document.getElementById('loading-overlay');
     const toast = document.getElementById('toast');
+    const historyCountBadge = document.getElementById('history-count-badge');
+    const morphStreakCount = document.getElementById('morph-streak-count');
+    const morphStreakBar = document.getElementById('morph-streak-bar');
+    const quickMorphChips = document.querySelectorAll('.quick-morph-chip');
+
+    let sessionConversions = 0;
+    function incrementConversionCounter() {
+        sessionConversions++;
+        if (historyCountBadge) historyCountBadge.textContent = sessionConversions;
+        if (morphStreakCount) morphStreakCount.textContent = sessionConversions;
+        if (morphStreakBar) {
+            const pct = Math.min(100, Math.max(8, sessionConversions * 15));
+            morphStreakBar.style.width = `${pct}%`;
+        }
+    }
 
     // Sidebar & Navigation feedback
     const navDashboard = document.getElementById('nav-dashboard');
@@ -52,6 +71,26 @@ document.addEventListener('DOMContentLoaded', () => {
         if (sidebarName) sidebarName.textContent = savedUser.name;
         if (sidebarEmail) sidebarEmail.textContent = savedUser.email;
         if (sidebarAvatar) sidebarAvatar.textContent = savedUser.initials;
+    }
+
+    // File extensions & default filenames mapping
+    const fileExtensions = {
+        c: 'c',
+        cpp: 'cpp',
+        python: 'py',
+        java: 'java',
+        javascript: 'js'
+    };
+
+    function updateFilenames() {
+        const srcExt = fileExtensions[sourceLang.value] || 'txt';
+        const tgtExt = fileExtensions[targetLang.value] || 'txt';
+        if (sourceFilename) {
+            sourceFilename.textContent = sourceLang.value === 'java' ? 'Main.java' : `source.${srcExt}`;
+        }
+        if (targetFilename) {
+            targetFilename.textContent = targetLang.value === 'java' ? 'Output.java' : `output.${tgtExt}`;
+        }
     }
 
     // Sample code templates for different languages
@@ -107,27 +146,38 @@ const evenFibs = filterEvenNumbers(fibNums);
 console.log("Fibonacci Sequence:", fibNums);
 console.log("Even Fibonacci Numbers:", evenFibs);`,
 
-        typescript: `// TypeScript sample: Calculate Fibonacci numbers and filter evens
-function fibonacci(n: number): number[] {
-    const fibSequence: number[] = [0, 1];
-    for (let i = 2; i < n; i++) {
-        const nextVal = fibSequence[i - 1] + fibSequence[i - 2];
-        fibSequence.push(nextVal);
+        c: `// C sample: Calculate Fibonacci numbers and filter evens
+#include <stdio.h>
+
+void fibonacci(int n, int fib[]) {
+    fib[0] = 0;
+    fib[1] = 1;
+    for (int i = 2; i < n; i++) {
+        fib[i] = fib[i - 1] + fib[i - 2];
     }
-    return fibSequence;
 }
 
-function filterEvenNumbers(numbers: number[]): number[] {
-    return numbers.filter((num: number) => num % 2 === 0);
-}
+int main() {
+    int limit = 10;
+    int fibNums[10];
+    fibonacci(limit, fibNums);
 
-// Main execution
-const limit: number = 10;
-const fibNums: number[] = fibonacci(limit);
-const evenFibs: number[] = filterEvenNumbers(fibNums);
+    printf("Fibonacci Sequence: ");
+    for (int i = 0; i < limit; i++) {
+        printf("%d ", fibNums[i]);
+    }
+    printf("\\n");
 
-console.log("Fibonacci Sequence:", fibNums);
-console.log("Even Fibonacci Numbers:", evenFibs);`,
+    printf("Even Fibonacci Numbers: ");
+    for (int i = 0; i < limit; i++) {
+        if (fibNums[i] % 2 == 0) {
+            printf("%d ", fibNums[i]);
+        }
+    }
+    printf("\\n");
+
+    return 0;
+}`,
 
         java: `// Java sample: Calculate Fibonacci numbers and filter evens
 import java.util.ArrayList;
@@ -198,138 +248,7 @@ int main() {
     std::cout << std::endl;
 
     return 0;
-}`,
-
-        csharp: `// C# sample: Calculate Fibonacci numbers and filter evens
-using System;
-using System.Collections.Generic;
-
-class Program {
-    static List<int> Fibonacci(int n) {
-        var fibSequence = new List<int> { 0, 1 };
-        for (int i = 2; i < n; i++) {
-            int nextVal = fibSequence[i - 1] + fibSequence[i - 2];
-            fibSequence.Add(nextVal);
-        }
-        return fibSequence;
-    }
-
-    static List<int> FilterEvenNumbers(List<int> numbers) {
-        var evens = new List<int>();
-        foreach (int num in numbers) {
-            if (num % 2 == 0) {
-                evens.Add(num);
-            }
-        }
-        return evens;
-    }
-
-    static void Main() {
-        int limit = 10;
-        var fibNums = Fibonacci(limit);
-        var evenFibs = FilterEvenNumbers(fibNums);
-
-        Console.WriteLine("Fibonacci Sequence: " + string.Join(", ", fibNums));
-        Console.WriteLine("Even Fibonacci Numbers: " + string.Join(", ", evenFibs));
-    }
-}`,
-
-        go: `// Go sample: Calculate Fibonacci numbers and filter evens
-package main
-
-import "fmt"
-
-func fibonacci(n int) []int {
-    fibSequence := []int{0, 1}
-    for i := 2; i < n; i++ {
-        nextVal := fibSequence[i-1] + fibSequence[i-2]
-        fibSequence = append(fibSequence, nextVal)
-    }
-    return fibSequence
-}
-
-func filterEvenNumbers(numbers []int) []int {
-    var evens []int
-    for _, num := range numbers {
-        if num%2 == 0 {
-            evens = append(evens, num)
-        }
-    }
-    return evens;
-}
-
-func main() {
-    limit := 10
-    fibNums := fibonacci(limit)
-    evenFibs := filterEvenNumbers(fibNums)
-
-    fmt.Println("Fibonacci Sequence:", fibNums)
-    fmt.Println("Even Fibonacci Numbers:", evenFibs)
-}`,
-
-        rust: `// Rust sample: Calculate Fibonacci numbers and filter evens
-fn fibonacci(n: usize) -> Vec<i32> {
-    let mut fib_sequence = vec![0, 1];
-    for i in 2..n {
-        let next_val = fib_sequence[i - 1] + fib_sequence[i - 2];
-        fib_sequence.push(next_val);
-    }
-    fib_sequence
-}
-
-fn filter_even_numbers(numbers: &[i32]) -> Vec<i32> {
-    numbers.iter().filter(|&&num| num % 2 == 0).copied().collect()
-}
-
-fn main() {
-    let limit = 10;
-    let fib_nums = fibonacci(limit);
-    let even_fibs = filter_even_numbers(&fib_nums);
-
-    println!("Fibonacci Sequence: {:?}", fib_nums);
-    println!("Even Fibonacci Numbers: {:?}", even_fibs);
-}`,
-
-        php: `<?php
-// PHP sample: Calculate Fibonacci numbers and filter evens
-function fibonacci($n) {
-    $fibSequence = [0, 1];
-    for ($i = 2; $i < $n; $i++) {
-        $nextVal = $fibSequence[$i - 1] + $fibSequence[$i - 2];
-        $fibSequence[] = $nextVal;
-    }
-    return $fibSequence;
-}
-
-function filterEvenNumbers($numbers) {
-    $evens = [];
-    foreach ($numbers as $num) {
-        if ($num % 2 === 0) {
-            $evens[] = $num;
-        }
-    }
-    return $evens;
-}
-
-$limit = 10;
-$fibNums = fibonacci($limit);
-$evenFibs = filterEvenNumbers($fibNums);
-
-echo "Fibonacci Sequence: " . implode(", ", $fibNums) . "\n";
-echo "Even Fibonacci Numbers: " . implode(", ", $evenFibs) . "\n";
-?>`
-    };
-
-    const fileExtensions = {
-        python: 'py',
-        javascript: 'js',
-        typescript: 'ts',
-        java: 'java',
-        cpp: 'cpp',
-        csharp: 'cs',
-        go: 'go',
-        rust: 'rs',
-        php: 'php'
+}`
     };
 
     // Helper: Update line numbers in the gutter
@@ -346,7 +265,7 @@ echo "Even Fibonacci Numbers: " . implode(", ", $evenFibs) . "\n";
         const text = textarea.value;
         const lineCount = text ? text.split('\n').length : 0;
         const charCount = text.length;
-        statsElement.textContent = `Lines: ${lineCount} | Characters: ${charCount}`;
+        statsElement.textContent = `Lines: ${lineCount} • Characters: ${charCount}`;
     }
 
     function syncScroll(textarea, gutter) {
@@ -384,6 +303,7 @@ echo "Even Fibonacci Numbers: " . implode(", ", $evenFibs) . "\n";
         const code = sourceCode.value.trim();
         const fromLang = sourceLang.value;
         const toLang = targetLang.value;
+        const preserveComments = preserveCommentsCheckbox ? preserveCommentsCheckbox.checked : true;
 
         if (!code) {
             showToast('Please enter or paste code to convert.', 'warning');
@@ -406,23 +326,28 @@ echo "Even Fibonacci Numbers: " . implode(", ", $evenFibs) . "\n";
         conversionStatus.className = 'status-pill status-converting';
         convertBtn.disabled = true;
 
+        const startTime = performance.now();
+
         setTimeout(() => {
-            const converted = performMockTranspilation(code, fromLang, toLang);
+            const converted = performMockTranspilation(code, fromLang, toLang, preserveComments);
+            const elapsed = Math.max(12, Math.round(performance.now() - startTime));
+
             targetCode.value = converted;
             updateLineNumbers(targetCode, targetGutter);
             updateStats(targetCode, targetStats);
 
             loadingOverlay.classList.add('hidden');
-            conversionStatus.textContent = `Converted to ${toLang.toUpperCase()}`;
+            conversionStatus.textContent = `Converted (${elapsed}ms)`;
             conversionStatus.className = 'status-pill status-converted';
             convertBtn.disabled = false;
+            incrementConversionCounter();
 
             showToast(`Converted ${fromLang.toUpperCase()} to ${toLang.toUpperCase()}!`, 'success');
-        }, 400);
+        }, 350);
     }
 
-    function performMockTranspilation(inputCode, from, to) {
-        if (sampleCodes[from] && inputCode.trim() === sampleCodes[from].trim()) {
+    function performMockTranspilation(inputCode, from, to, preserveComments = true) {
+        if (sampleCodes[from] && inputCode.trim() === sampleCodes[from].trim() && preserveComments) {
             if (sampleCodes[to]) {
                 return sampleCodes[to];
             }
@@ -432,31 +357,31 @@ echo "Even Fibonacci Numbers: " . implode(", ", $evenFibs) . "\n";
         const convertedLines = [];
         const dateStr = new Date().toLocaleDateString();
 
-        convertedLines.push(`// ==========================================`);
-        convertedLines.push(`// Converted from: ${from.toUpperCase()} to ${to.toUpperCase()}`);
-        convertedLines.push(`// Generated via CodeMorph on ${dateStr}`);
-        convertedLines.push(`// ==========================================`);
-        convertedLines.push(``);
+        if (preserveComments) {
+            convertedLines.push(`// ==========================================`);
+            convertedLines.push(`// Converted from: ${from.toUpperCase()} to ${to.toUpperCase()}`);
+            convertedLines.push(`// Generated via CodeMorph on ${dateStr}`);
+            convertedLines.push(`// ==========================================`);
+            convertedLines.push(``);
+        }
 
         if (to === 'java') {
             convertedLines.push(`import java.util.*;\n`);
-            convertedLines.push(`public class ConvertedProgram {\n    public static void main(String[] args) {`);
+            convertedLines.push(`public class Output {\n    public static void main(String[] args) {`);
+        } else if (to === 'c') {
+            convertedLines.push(`#include <stdio.h>\n`);
+            convertedLines.push(`int main() {`);
         } else if (to === 'cpp') {
             convertedLines.push(`#include <iostream>\n#include <vector>\n#include <string>\n`);
             convertedLines.push(`int main() {`);
-        } else if (to === 'csharp') {
-            convertedLines.push(`using System;\nusing System.Collections.Generic;\n`);
-            convertedLines.push(`class Program {\n    static void Main(string[] args) {`);
-        } else if (to === 'go') {
-            convertedLines.push(`package main\n\nimport "fmt"\n\nfunc main() {`);
-        } else if (to === 'rust') {
-            convertedLines.push(`fn main() {`);
-        } else if (to === 'php') {
-            convertedLines.push(`<?php`);
         }
 
         for (let line of lines) {
             let converted = line;
+
+            if (!preserveComments && (converted.trim().startsWith('#') || converted.trim().startsWith('//'))) {
+                continue;
+            }
 
             if (from === 'python' && converted.trim().startsWith('#')) {
                 converted = converted.replace('#', '//');
@@ -464,7 +389,7 @@ echo "Even Fibonacci Numbers: " . implode(", ", $evenFibs) . "\n";
                 converted = converted.replace('//', '#');
             }
 
-            if (to === 'javascript' || to === 'typescript') {
+            if (to === 'javascript') {
                 converted = converted.replace(/\bprint\s*\((.*?)\)/g, 'console.log($1)');
                 converted = converted.replace(/True\b/g, 'true');
                 converted = converted.replace(/False\b/g, 'false');
@@ -479,35 +404,32 @@ echo "Even Fibonacci Numbers: " . implode(", ", $evenFibs) . "\n";
             } else if (to === 'java') {
                 converted = converted.replace(/\bprint\s*\((.*?)\)/g, 'System.out.println($1);');
                 converted = converted.replace(/\bconsole\.log\s*\((.*?)\);?/g, 'System.out.println($1);');
+            } else if (to === 'c') {
+                converted = converted.replace(/\bprint\s*\((.*?)\)/g, 'printf("%s\\n", $1);');
+                converted = converted.replace(/\bconsole\.log\s*\((.*?)\);?/g, 'printf("%s\\n", $1);');
             } else if (to === 'cpp') {
                 converted = converted.replace(/\bprint\s*\((.*?)\)/g, 'std::cout << $1 << std::endl;');
                 converted = converted.replace(/\bconsole\.log\s*\((.*?)\);?/g, 'std::cout << $1 << std::endl;');
-            } else if (to === 'go') {
-                converted = converted.replace(/\bprint\s*\((.*?)\)/g, 'fmt.Println($1)');
             }
 
-            if (from === 'python' && (to === 'javascript' || to === 'typescript')) {
+            if (from === 'python' && to === 'javascript') {
                 const defMatch = converted.match(/^(\s*)def\s+([a-zA-Z0-9_]+)\s*\((.*?)\)\s*:/);
                 if (defMatch) {
                     converted = `${defMatch[1]}function ${defMatch[2]}(${defMatch[3]}) {`;
                 }
             }
 
-            if (['java', 'cpp', 'csharp', 'go', 'rust'].includes(to)) {
+            if (['java', 'c', 'cpp'].includes(to)) {
                 converted = '        ' + converted;
             }
 
             convertedLines.push(converted);
         }
 
-        if (to === 'java' || to === 'csharp') {
+        if (to === 'java') {
             convertedLines.push(`    }\n}`);
-        } else if (to === 'cpp') {
+        } else if (to === 'c' || to === 'cpp') {
             convertedLines.push(`    return 0;\n}`);
-        } else if (to === 'go' || to === 'rust') {
-            convertedLines.push(`}`);
-        } else if (to === 'php') {
-            convertedLines.push(`?>`);
         }
 
         return convertedLines.join('\n');
@@ -540,18 +462,34 @@ echo "Even Fibonacci Numbers: " . implode(", ", $evenFibs) . "\n";
         });
     }
 
-    function downloadTargetCode() {
-        const code = targetCode.value.trim();
+    async function pasteFromClipboard() {
+        try {
+            const text = await navigator.clipboard.readText();
+            if (!text) {
+                showToast('Clipboard is empty!', 'warning');
+                return;
+            }
+            sourceCode.value = text;
+            updateLineNumbers(sourceCode, sourceGutter);
+            updateStats(sourceCode, sourceStats);
+            showToast('Pasted code from clipboard!', 'success');
+        } catch (err) {
+            sourceCode.focus();
+            showToast('Use Ctrl+V to paste into the editor.', 'info');
+        }
+    }
+
+    function downloadCodeFile(codeText, lang, prefix, emptyMsg) {
+        const code = codeText.trim();
         if (!code) {
-            showToast('No converted code to download!', 'warning');
+            showToast(emptyMsg, 'warning');
             return;
         }
 
-        const lang = targetLang.value;
         const ext = fileExtensions[lang] || 'txt';
-        const filename = `converted_code_${Date.now()}.${ext}`;
+        const filename = `${prefix}_${Date.now()}.${ext}`;
 
-        const blob = new Blob([code], { type: 'text/plain;charset=utf-8' });
+        const blob = new Blob([codeText], { type: 'text/plain;charset=utf-8' });
         const url = URL.createObjectURL(blob);
         const link = document.createElement('a');
         link.href = url;
@@ -570,6 +508,7 @@ echo "Even Fibonacci Numbers: " . implode(", ", $evenFibs) . "\n";
 
         sourceLang.value = currentTarget;
         targetLang.value = currentSource;
+        updateFilenames();
 
         if (targetCode.value.trim()) {
             const temp = sourceCode.value;
@@ -613,12 +552,27 @@ echo "Even Fibonacci Numbers: " . implode(", ", $evenFibs) . "\n";
 
     enableTabIndent(sourceCode);
 
+    // Keyboard shortcut: Ctrl+Enter or Cmd+Enter to convert
+    document.addEventListener('keydown', (e) => {
+        if ((e.ctrlKey || e.metaKey) && e.key === 'Enter') {
+            e.preventDefault();
+            convertCode();
+        }
+    });
+
     convertBtn.addEventListener('click', convertCode);
-    morphBtn.addEventListener('click', convertCode);
     sampleBtn.addEventListener('click', loadSampleCode);
     clearBtn.addEventListener('click', clearEditor);
     swapBtn.addEventListener('click', swapLanguages);
-    downloadBtn.addEventListener('click', downloadTargetCode);
+    if (downloadSourceBtn) {
+        downloadSourceBtn.addEventListener('click', () => {
+            downloadCodeFile(sourceCode.value, sourceLang.value, 'source_code', 'No input code to download!');
+        });
+    }
+    downloadBtn.addEventListener('click', () => {
+        downloadCodeFile(targetCode.value, targetLang.value, 'converted_code', 'No converted code to download!');
+    });
+    if (pasteBtn) pasteBtn.addEventListener('click', pasteFromClipboard);
 
     copySourceBtn.addEventListener('click', () => {
         copyText(sourceCode.value, 'Source code copied to clipboard!');
@@ -629,14 +583,30 @@ echo "Even Fibonacci Numbers: " . implode(", ", $evenFibs) . "\n";
     });
 
     sourceLang.addEventListener('change', () => {
+        updateFilenames();
         showToast(`Source language: ${sourceLang.value.toUpperCase()}`, 'info');
     });
 
     targetLang.addEventListener('change', () => {
+        updateFilenames();
         showToast(`Target language: ${targetLang.value.toUpperCase()}`, 'info');
     });
 
-    // Initialize line numbers and stats
+    // Quick Morph sidebar preset chips
+    quickMorphChips.forEach(chip => {
+        chip.addEventListener('click', () => {
+            const from = chip.getAttribute('data-from');
+            const to = chip.getAttribute('data-to');
+            sourceLang.value = from;
+            targetLang.value = to;
+            updateFilenames();
+            loadSampleCode();
+            convertCode();
+        });
+    });
+
+    // Initialize
+    updateFilenames();
     updateLineNumbers(sourceCode, sourceGutter);
     updateLineNumbers(targetCode, targetGutter);
     updateStats(sourceCode, sourceStats);

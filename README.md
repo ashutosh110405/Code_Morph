@@ -18,14 +18,14 @@ From converting code between programming languages to finding errors and generat
 
 ## ✨ Core Features
 
-| Feature | Description |
-|---|---|
-| 🔄 **Code Conversion** | Convert code from one programming language to another. |
-| 🐞 **Smart Debugging** | Detect errors, identify their causes, and suggest solutions. |
-| 💻 **Virtual IDE** | Write, edit, and work with code in an online development environment. |
-| ✨ **Prompt → Code** | Describe what you want in plain text and generate code in your desired language. |
-| 🧠 **Code Understanding** | Get explanations of code logic and functionality. |
-| 📜 **History** | Keep track of previous conversions and coding activities. |
+| Feature                         | Description                                                                      |
+| ------------------------------- | -------------------------------------------------------------------------------- |
+| 🔄 **Code Conversion**    | Convert code from one programming language to another.                           |
+| 🐞 **Smart Debugging**    | Detect errors, identify their causes, and suggest solutions.                     |
+| 💻 **Virtual IDE**        | Write, edit, and work with code in an online development environment.            |
+| ✨ **Prompt → Code**     | Describe what you want in plain text and generate code in your desired language. |
+| 🧠 **Code Understanding** | Get explanations of code logic and functionality.                                |
+| 📜 **History**            | Keep track of previous conversions and coding activities.                        |
 
 ---
 
