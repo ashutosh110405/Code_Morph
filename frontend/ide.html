@@ -1,0 +1,181 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Virtual IDE - CodeMorph</title>
+    <link rel="icon" type="image/svg+xml" href="logo.svg">
+    <link rel="stylesheet" href="style.css">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Fira+Code:wght@400;500;600&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+</head>
+<body>
+
+    <!-- Left Sidebar Navigation -->
+    <aside class="sidebar">
+        <div class="sidebar-header">
+            <a href="index.html" class="brand-link">
+                <div class="brand-mark">
+                    <img src="logo.svg" alt="CodeMorph Logo" class="logo-img" draggable="false">
+                </div>
+                <span class="brand-text">Code<span>Morph</span></span>
+            </a>
+            <span class="tagline">Convert • Debug • Create</span>
+        </div>
+
+        <nav class="sidebar-nav">
+            <a href="index.html" class="nav-item">
+                <svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="16 18 22 12 16 6"/><polyline points="8 6 2 12 8 18"/></svg>
+                <span>Converter</span>
+            </a>
+            <a href="ide.html" class="nav-item active">
+                <svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="2" y="3" width="20" height="14" rx="2"/><line x1="8" y1="21" x2="16" y2="21"/><line x1="12" y1="17" x2="12" y2="21"/></svg>
+                <span>Virtual IDE</span>
+            </a>
+            <a href="prompt.html" class="nav-item">
+                <svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"/></svg>
+                <span>Prompt to Code</span>
+            </a>
+            <a href="#" class="nav-item" id="nav-dashboard">
+                <svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="7" height="7"/><rect x="14" y="3" width="7" height="7"/><rect x="14" y="14" width="7" height="7"/><rect x="3" y="14" width="7" height="7"/></svg>
+                <span>Dashboard</span>
+            </a>
+            <a href="#" class="nav-item" id="nav-history">
+                <svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg>
+                <span>History</span>
+            </a>
+            <a href="profile.html" class="nav-item">
+                <svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg>
+                <span>Profile</span>
+            </a>
+        </nav>
+
+        <div class="sidebar-footer">
+            <a href="profile.html" class="user-profile-card" title="View Profile">
+                <div class="avatar" id="sidebar-avatar">AU</div>
+                <div class="user-details">
+                    <span class="user-name" id="sidebar-name">Ashutosh Uttekar</span>
+                    <span class="user-email" id="sidebar-email">ashutosh110405@gmail.com</span>
+                </div>
+            </a>
+            <a href="auth.html" class="sidebar-auth-link" id="auth-action-link">Sign In / Switch Account</a>
+        </div>
+    </aside>
+
+    <!-- Main Virtual IDE Workspace -->
+    <main class="main-workspace">
+        <!-- Studio Header Strip -->
+        <div class="studio-header">
+            <div class="studio-title-group">
+                <div class="title-row">
+                    <h1 class="studio-title">Virtual IDE</h1>
+                    <span class="engine-badge">
+                        <span class="engine-dot"></span>
+                        Sandbox
+                    </span>
+                </div>
+            </div>
+
+            <div class="studio-quick-actions">
+                <div class="lang-control">
+                    <span class="toolbar-label">Lang</span>
+                    <select id="ide-lang" class="custom-select" aria-label="IDE Language">
+                        <option value="c">C</option>
+                        <option value="cpp">C++</option>
+                        <option value="python" selected>Python</option>
+                        <option value="java">Java</option>
+                        <option value="javascript">JavaScript</option>
+                    </select>
+                </div>
+                <a href="auth.html" class="btn btn-outline" title="Sign In or Create Account">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M15 3h4a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2h-4"/><polyline points="10 17 15 12 10 7"/><line x1="15" y1="12" x2="3" y2="12"/></svg>
+                    <span>Sign In</span>
+                </a>
+            </div>
+        </div>
+
+        <!-- Virtual IDE Split Workspace (Editor + Console) -->
+        <div class="ide-workspace-grid">
+            <!-- Code Editor Pane -->
+            <section class="editor-card ide-editor-pane">
+                <div class="editor-header">
+                    <div class="header-left">
+                        <div class="file-tab">
+                            <span class="file-dot dot-source"></span>
+                            <span class="file-name" id="ide-filename">main.py</span>
+                        </div>
+                        <span class="panel-role-tag">Editor</span>
+                    </div>
+                    <div class="header-right">
+                        <button id="run-code-btn" class="tool-btn tool-btn-run" title="Run Code">
+                            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polygon points="5 3 19 12 5 21 5 3"/></svg>
+                            <span>Run</span>
+                        </button>
+                        <button id="ide-download-btn" class="tool-btn" title="Download Code">
+                            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
+                            <span>Download</span>
+                        </button>
+                        <button id="ide-copy-btn" class="tool-btn" title="Copy Code">
+                            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="9" y="9" width="13" height="13" rx="2" ry="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg>
+                            <span>Copy</span>
+                        </button>
+                        <button id="ide-clear-btn" class="tool-btn" title="Clear Editor">
+                            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="3 6 5 6 21 6"/><path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"/></svg>
+                            <span>Clear</span>
+                        </button>
+                    </div>
+                </div>
+
+                <div class="code-box-container">
+                    <div class="line-gutter" id="ide-gutter">1</div>
+                    <textarea id="ide-code" class="code-textarea" placeholder="// Write or paste your code here and click Run..." spellcheck="false"></textarea>
+                </div>
+
+                <div class="editor-footer">
+                    <span id="ide-stats" class="stats-text">Lines: 1 • Characters: 0</span>
+                    <div class="footer-right">
+                        <span class="encoding-label">UTF-8</span>
+                        <span id="ide-status" class="status-pill status-ready">IDE Ready</span>
+                    </div>
+                </div>
+            </section>
+
+            <!-- Output & Console Pane -->
+            <section class="editor-card ide-console-pane">
+                <div class="editor-header">
+                    <div class="header-left">
+                        <div class="file-tab">
+                            <span class="file-dot dot-target"></span>
+                            <span class="file-name">console.log</span>
+                        </div>
+                        <span class="panel-role-tag">Output</span>
+                    </div>
+                    <div class="header-right">
+                        <button id="clear-console-btn" class="tool-btn" title="Clear Console">
+                            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="3 6 5 6 21 6"/><path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"/></svg>
+                            <span>Clear</span>
+                        </button>
+                    </div>
+                </div>
+
+                <div class="ide-console-body" id="ide-console">
+                    <div class="console-line console-muted">// Virtual IDE Console ready.</div>
+                    <div class="console-line console-muted">// Write code in the editor and click "Run".</div>
+                </div>
+
+                <div class="editor-footer">
+                    <span class="stats-text" id="console-meta">Environment: Sandbox (UI Demo)</span>
+                    <span class="status-pill status-input">Terminal</span>
+                </div>
+            </section>
+        </div>
+    </main>
+
+    <!-- Interactive Toast Notification -->
+    <div id="toast" class="toast hidden"></div>
+
+    <script src="ui.js"></script>
+    <script src="ide.js"></script>
+</body>
+</html>

@@ -1,0 +1,135 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Prompt to Code - CodeMorph</title>
+    <link rel="icon" type="image/svg+xml" href="logo.svg">
+    <link rel="stylesheet" href="style.css">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Fira+Code:wght@400;500;600&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+</head>
+<body>
+
+    <!-- Left Sidebar Navigation -->
+    <aside class="sidebar">
+        <div class="sidebar-header">
+            <a href="index.html" class="brand-link">
+                <div class="brand-mark">
+                    <img src="logo.svg" alt="CodeMorph Logo" class="logo-img" draggable="false">
+                </div>
+                <span class="brand-text">Code<span>Morph</span></span>
+            </a>
+            <span class="tagline">Convert • Debug • Create</span>
+        </div>
+
+        <nav class="sidebar-nav">
+            <a href="index.html" class="nav-item">
+                <svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="16 18 22 12 16 6"/><polyline points="8 6 2 12 8 18"/></svg>
+                <span>Converter</span>
+            </a>
+            <a href="ide.html" class="nav-item">
+                <svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="2" y="3" width="20" height="14" rx="2"/><line x1="8" y1="21" x2="16" y2="21"/><line x1="12" y1="17" x2="12" y2="21"/></svg>
+                <span>Virtual IDE</span>
+            </a>
+            <a href="prompt.html" class="nav-item active">
+                <svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"/></svg>
+                <span>Prompt to Code</span>
+            </a>
+            <a href="#" class="nav-item" id="nav-dashboard">
+                <svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="7" height="7"/><rect x="14" y="3" width="7" height="7"/><rect x="14" y="14" width="7" height="7"/><rect x="3" y="14" width="7" height="7"/></svg>
+                <span>Dashboard</span>
+            </a>
+            <a href="#" class="nav-item" id="nav-history">
+                <svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg>
+                <span>History</span>
+            </a>
+            <a href="profile.html" class="nav-item">
+                <svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg>
+                <span>Profile</span>
+            </a>
+        </nav>
+
+        <div class="sidebar-footer">
+            <a href="profile.html" class="user-profile-card" title="View Profile">
+                <div class="avatar" id="sidebar-avatar">AU</div>
+                <div class="user-details">
+                    <span class="user-name" id="sidebar-name">Ashutosh Uttekar</span>
+                    <span class="user-email" id="sidebar-email">ashutosh110405@gmail.com</span>
+                </div>
+            </a>
+            <a href="auth.html" class="sidebar-auth-link" id="auth-action-link">Sign In / Switch Account</a>
+        </div>
+    </aside>
+
+    <!-- Main AI Prompt-to-Code Workspace (UI Only) -->
+    <main class="main-workspace ai-prompt-workspace">
+        <!-- Studio Header Strip -->
+        <div class="studio-header">
+            <div class="studio-title-group">
+                <div class="title-row">
+                    <h1 class="studio-title">Prompt to Code</h1>
+                    <span class="engine-badge">
+                        <span class="engine-dot"></span>
+                        AI Generator
+                    </span>
+                </div>
+            </div>
+
+            <div class="studio-quick-actions">
+                <a href="auth.html" class="btn btn-outline" title="Sign In or Create Account">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M15 3h4a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2h-4"/><polyline points="10 17 15 12 10 7"/><line x1="15" y1="12" x2="3" y2="12"/></svg>
+                    <span>Sign In</span>
+                </a>
+            </div>
+        </div>
+
+        <!-- AI Stage -->
+        <div class="ai-stage">
+            <div class="ai-welcome">
+                <div class="ai-welcome-badge">
+                    <img src="logo.svg" alt="CodeMorph" class="logo-img" draggable="false">
+                </div>
+                <h2 class="ai-welcome-title">What code should we generate?</h2>
+                <p class="ai-welcome-desc">Describe a function, algorithm, or program in plain English and get ready-to-use code.</p>
+            </div>
+        </div>
+
+        <!-- Clean AI-Style Prompt Composer -->
+        <div class="ai-composer-wrap">
+            <div class="ai-composer-box">
+                <textarea
+                    id="prompt-input"
+                    class="ai-composer-textarea"
+                    rows="2"
+                    placeholder="Ask CodeMorph to write code (e.g., Write a binary search function in Python)..."
+                ></textarea>
+
+                <div class="ai-composer-footer">
+                    <div class="ai-composer-left">
+                        <span class="toolbar-label">Language</span>
+                        <select id="prompt-lang" class="custom-select" aria-label="Target Language">
+                            <option value="c">C</option>
+                            <option value="cpp">C++</option>
+                            <option value="python" selected>Python</option>
+                            <option value="java">Java</option>
+                            <option value="javascript">JavaScript</option>
+                        </select>
+                    </div>
+
+                    <button type="button" id="generate-btn" class="btn btn-primary ai-send-btn" title="Generate Code">
+                        <span>Generate</span>
+                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><line x1="12" y1="19" x2="12" y2="5"/><polyline points="5 12 12 5 19 12"/></svg>
+                    </button>
+                </div>
+            </div>
+        </div>
+    </main>
+
+    <!-- Interactive Toast Notification -->
+    <div id="toast" class="toast hidden"></div>
+
+    <script src="ui.js"></script>
+</body>
+</html>

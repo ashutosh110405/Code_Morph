@@ -27,7 +27,6 @@
         download: `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>`,
         clear: `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="3 6 5 6 21 6"/><path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"/></svg>`,
         profile: `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg>`,
-        auth: `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M15 3h4a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2h-4"/><polyline points="10 17 15 12 10 7"/><line x1="15" y1="12" x2="3" y2="12"/></svg>`,
         converter: `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="16 18 22 12 16 6"/><polyline points="8 6 2 12 8 18"/></svg>`,
         refresh: `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="23 4 23 10 17 10"/><path d="M20.49 15a9 9 0 1 1-2.12-9.36L23 10"/></svg>`
     };
@@ -248,8 +247,7 @@
                         { label: 'Swap Languages', shortcut: '⇄', icon: menuIcons.swap, action: () => document.getElementById('swap-btn')?.click() },
                         { label: 'Clear Editors', icon: menuIcons.clear, action: () => document.getElementById('clear-btn')?.click() },
                         { divider: true },
-                        { label: 'View Profile', icon: menuIcons.profile, action: () => { window.location.href = 'profile.html'; } },
-                        { label: 'Sign In / Switch Account', icon: menuIcons.auth, action: () => { window.location.href = 'auth.html'; } }
+                        { label: 'View Profile', icon: menuIcons.profile, action: () => { window.location.href = 'profile.html'; } }
                     ]
                 };
             }
@@ -268,9 +266,6 @@
             pageItems.push({ label: 'Open Code Converter', icon: menuIcons.converter, action: () => { window.location.href = 'index.html'; } });
             if (!isProfilePage) {
                 pageItems.push({ label: 'View Profile', icon: menuIcons.profile, action: () => { window.location.href = 'profile.html'; } });
-            }
-            if (!isAuthPage) {
-                pageItems.push({ label: 'Sign In / Create Account', icon: menuIcons.auth, action: () => { window.location.href = 'auth.html'; } });
             }
             pageItems.push({ divider: true });
             pageItems.push({ label: 'Refresh Page', icon: menuIcons.refresh, action: () => window.location.reload() });
