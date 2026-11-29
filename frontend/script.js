@@ -32,19 +32,11 @@ document.addEventListener('DOMContentLoaded', () => {
 
     // Sidebar & Navigation feedback
     const navDashboard = document.getElementById('nav-dashboard');
-    const navHistory = document.getElementById('nav-history');
 
     if (navDashboard) {
         navDashboard.addEventListener('click', (e) => {
             e.preventDefault();
             showToast('Dashboard analytics coming soon with backend integration!', 'info');
-        });
-    }
-
-    if (navHistory) {
-        navHistory.addEventListener('click', (e) => {
-            e.preventDefault();
-            showToast('Conversion history is active for your account.', 'info');
         });
     }
 

@@ -1704,6 +1704,118 @@ body.auth-standalone {
 .ai-send-btn {
     padding: 7px 14px;
 }
+.history-toolbar {
+    flex-wrap: wrap;
+    gap: 12px;
+}
+.history-tabs {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+}
+.history-tab {
+    padding: 6px 12px;
+    border-radius: 7px;
+    border: 1px solid var(--border-color);
+    background-color: var(--bg-body);
+    color: var(--text-muted);
+    font-size: 12.5px;
+    font-weight: 600;
+    cursor: pointer;
+    transition: all 0.15s ease;
+}
+.history-tab:hover {
+    color: var(--text-main);
+    background-color: var(--bg-hover);
+}
+.history-tab.active {
+    background-color: var(--crimson-light);
+    color: var(--crimson);
+    border-color: var(--crimson-border);
+    font-weight: 700;
+}
+.history-search {
+    width: 280px;
+    max-width: 100%;
+}
+.history-list {
+    flex: 1;
+    overflow-y: auto;
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+    padding-right: 4px;
+}
+.history-card {
+    background-color: var(--bg-surface);
+    border: 1px solid var(--border-color);
+    border-radius: 10px;
+    padding: 14px 16px;
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+    box-shadow: var(--shadow-sm);
+}
+.history-card-head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    flex-wrap: wrap;
+}
+.history-meta-left,
+.history-meta-right {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+}
+.history-type-badge {
+    padding: 3px 9px;
+    border-radius: 999px;
+    font-size: 11px;
+    font-weight: 700;
+}
+.type-conversion {
+    background-color: var(--status-success-bg);
+    color: var(--status-success-text);
+}
+.type-ide {
+    background-color: #dbeafe;
+    color: #1d4ed8;
+}
+.type-prompt {
+    background-color: var(--status-conv-bg);
+    color: var(--status-conv-text);
+}
+.type-file {
+    background-color: var(--bg-hover);
+    color: var(--text-secondary);
+}
+.type-error {
+    background-color: var(--crimson-light);
+    color: var(--crimson);
+}
+.history-title {
+    font-size: 13.5px;
+    font-weight: 700;
+    color: var(--text-main);
+}
+.history-time {
+    font-size: 12px;
+    color: var(--text-muted);
+    margin-right: 4px;
+}
+.history-snippet {
+    margin: 0;
+    padding: 10px 12px;
+    border-radius: 7px;
+    background-color: var(--bg-body);
+    border: 1px solid var(--border-color);
+    font-family: 'Fira Code', Consolas, 'Courier New', monospace;
+    font-size: 12.5px;
+    color: var(--text-secondary);
+    overflow-x: auto;
+}
 @keyframes spin {
     to {
         transform: rotate(360deg);

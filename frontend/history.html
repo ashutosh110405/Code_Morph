@@ -1,0 +1,258 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>History - CodeMorph</title>
+    <link rel="icon" type="image/svg+xml" href="logo.svg">
+    <script>if (localStorage.getItem('codemorph_theme') === 'dark') document.documentElement.setAttribute('data-theme', 'dark');</script>
+    <link rel="stylesheet" href="style.css">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Fira+Code:wght@400;500;600&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+</head>
+<body>
+
+    <!-- Left Sidebar Navigation -->
+    <aside class="sidebar">
+        <div class="sidebar-header">
+            <a href="index.html" class="brand-link">
+                <div class="brand-mark">
+                    <img src="logo.svg" alt="CodeMorph Logo" class="logo-img" draggable="false">
+                </div>
+                <span class="brand-text">Code<span>Morph</span></span>
+            </a>
+            <span class="tagline">Convert • Debug • Create</span>
+        </div>
+
+        <nav class="sidebar-nav">
+            <a href="index.html" class="nav-item">
+                <svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="16 18 22 12 16 6"/><polyline points="8 6 2 12 8 18"/></svg>
+                <span>Converter</span>
+            </a>
+            <a href="ide.html" class="nav-item">
+                <svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="2" y="3" width="20" height="14" rx="2"/><line x1="8" y1="21" x2="16" y2="21"/><line x1="12" y1="17" x2="12" y2="21"/></svg>
+                <span>Virtual IDE</span>
+            </a>
+            <a href="prompt.html" class="nav-item">
+                <svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"/></svg>
+                <span>Prompt to Code</span>
+            </a>
+            <a href="#" class="nav-item" id="nav-dashboard">
+                <svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="7" height="7"/><rect x="14" y="3" width="7" height="7"/><rect x="14" y="14" width="7" height="7"/><rect x="3" y="14" width="7" height="7"/></svg>
+                <span>Dashboard</span>
+            </a>
+            <a href="history.html" class="nav-item active" id="nav-history">
+                <svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg>
+                <span>History</span>
+            </a>
+            <a href="profile.html" class="nav-item">
+                <svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg>
+                <span>Profile</span>
+            </a>
+        </nav>
+
+        <div class="sidebar-footer">
+            <a href="profile.html" class="user-profile-card" title="View Profile">
+                <div class="avatar" id="sidebar-avatar">AU</div>
+                <div class="user-details">
+                    <span class="user-name" id="sidebar-name">Ashutosh Uttekar</span>
+                    <span class="user-email" id="sidebar-email">ashutosh110405@gmail.com</span>
+                </div>
+            </a>
+            <a href="auth.html" class="sidebar-auth-link" id="auth-action-link">Sign In / Switch Account</a>
+        </div>
+    </aside>
+
+    <!-- Main History Workspace -->
+    <main class="main-workspace">
+        <div class="studio-header">
+            <div class="studio-title-group">
+                <div class="title-row">
+                    <h1 class="studio-title">History</h1>
+                    <span class="engine-badge">
+                        <span class="engine-dot"></span>
+                        Activity Log
+                    </span>
+                </div>
+            </div>
+
+            <div class="studio-quick-actions">
+                <button type="button" id="clear-history-btn" class="btn btn-outline" title="Clear History">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="3 6 5 6 21 6"/><path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"/></svg>
+                    <span>Clear All</span>
+                </button>
+                <a href="auth.html" class="btn btn-outline" title="Sign In or Create Account">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M15 3h4a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2h-4"/><polyline points="10 17 15 12 10 7"/><line x1="15" y1="12" x2="3" y2="12"/></svg>
+                    <span>Sign In</span>
+                </a>
+            </div>
+        </div>
+
+        <!-- Filter & Search Toolbar -->
+        <div class="conversion-toolbar history-toolbar">
+            <div class="history-tabs" role="tablist" aria-label="History Categories">
+                <button type="button" class="history-tab active" data-filter="all">All</button>
+                <button type="button" class="history-tab" data-filter="conversion">Conversions</button>
+                <button type="button" class="history-tab" data-filter="ide">Virtual IDE</button>
+                <button type="button" class="history-tab" data-filter="prompt">Prompt to Code</button>
+                <button type="button" class="history-tab" data-filter="file">Files</button>
+            </div>
+            <input type="text" id="history-search" class="settings-input history-search" placeholder="Search by language, file, or prompt...">
+        </div>
+
+        <!-- History Cards List -->
+        <div class="history-list" id="history-list">
+            <article class="history-card" data-type="conversion">
+                <div class="history-card-head">
+                    <div class="history-meta-left">
+                        <span class="history-type-badge type-conversion">Conversion</span>
+                        <span class="history-title">Python → C++</span>
+                    </div>
+                    <div class="history-meta-right">
+                        <span class="history-time">Today, 10:42 AM</span>
+                        <button type="button" class="tool-btn history-copy-btn">Copy</button>
+                        <button type="button" class="tool-btn history-del-btn">Delete</button>
+                    </div>
+                </div>
+                <pre class="history-snippet">def binary_search(arr, target): ...  →  int binary_search(vector&lt;int&gt;&amp; arr, int target) { ... }</pre>
+            </article>
+
+            <article class="history-card" data-type="ide">
+                <div class="history-card-head">
+                    <div class="history-meta-left">
+                        <span class="history-type-badge type-ide">Virtual IDE</span>
+                        <span class="history-title">main.py • Success (0.02s)</span>
+                    </div>
+                    <div class="history-meta-right">
+                        <span class="history-time">Today, 10:15 AM</span>
+                        <button type="button" class="tool-btn history-copy-btn">Copy</button>
+                        <button type="button" class="tool-btn history-del-btn">Delete</button>
+                    </div>
+                </div>
+                <pre class="history-snippet">&gt; Hello from CodeMorph IDE, Developer!</pre>
+            </article>
+
+            <article class="history-card" data-type="prompt">
+                <div class="history-card-head">
+                    <div class="history-meta-left">
+                        <span class="history-type-badge type-prompt">Prompt to Code</span>
+                        <span class="history-title">Python • "Write a binary search function in Python"</span>
+                    </div>
+                    <div class="history-meta-right">
+                        <span class="history-time">Yesterday, 8:30 PM</span>
+                        <button type="button" class="tool-btn history-copy-btn">Copy</button>
+                        <button type="button" class="tool-btn history-del-btn">Delete</button>
+                    </div>
+                </div>
+                <pre class="history-snippet">def binary_search(arr, target): left, right = 0, len(arr) - 1 ...</pre>
+            </article>
+
+            <article class="history-card" data-type="file">
+                <div class="history-card-head">
+                    <div class="history-meta-left">
+                        <span class="history-type-badge type-file">Saved File</span>
+                        <span class="history-title">sort_algo.cpp • C++</span>
+                    </div>
+                    <div class="history-meta-right">
+                        <span class="history-time">Yesterday, 6:10 PM</span>
+                        <button type="button" class="tool-btn history-copy-btn">Copy</button>
+                        <button type="button" class="tool-btn history-del-btn">Delete</button>
+                    </div>
+                </div>
+                <pre class="history-snippet">/uploads/users/sort_algo.cpp</pre>
+            </article>
+
+            <article class="history-card" data-type="ide">
+                <div class="history-card-head">
+                    <div class="history-meta-left">
+                        <span class="history-type-badge type-error">IDE Error</span>
+                        <span class="history-title">app.js • SyntaxError (0.01s)</span>
+                    </div>
+                    <div class="history-meta-right">
+                        <span class="history-time">2 days ago</span>
+                        <button type="button" class="tool-btn history-copy-btn">Copy</button>
+                        <button type="button" class="tool-btn history-del-btn">Delete</button>
+                    </div>
+                </div>
+                <pre class="history-snippet">SyntaxError: Unexpected token '}' at line 14</pre>
+            </article>
+
+            <article class="history-card" data-type="conversion">
+                <div class="history-card-head">
+                    <div class="history-meta-left">
+                        <span class="history-type-badge type-conversion">Conversion</span>
+                        <span class="history-title">Java → Python</span>
+                    </div>
+                    <div class="history-meta-right">
+                        <span class="history-time">2 days ago</span>
+                        <button type="button" class="tool-btn history-copy-btn">Copy</button>
+                        <button type="button" class="tool-btn history-del-btn">Delete</button>
+                    </div>
+                </div>
+                <pre class="history-snippet">public class Main { ... }  →  def main(): ...</pre>
+            </article>
+        </div>
+    </main>
+
+    <div id="toast" class="toast hidden"></div>
+
+    <script src="ui.js"></script>
+    <script>
+        document.addEventListener('DOMContentLoaded', () => {
+            const savedUser = JSON.parse(localStorage.getItem('codemorph_user') || 'null');
+            if (savedUser) {
+                const n = document.getElementById('sidebar-name');
+                const e = document.getElementById('sidebar-email');
+                const a = document.getElementById('sidebar-avatar');
+                if (n && savedUser.name) n.textContent = savedUser.name;
+                if (e && savedUser.email) e.textContent = savedUser.email;
+                if (a && savedUser.initials) a.textContent = savedUser.initials;
+            }
+
+            const tabs = document.querySelectorAll('.history-tab');
+            const search = document.getElementById('history-search');
+            const list = document.getElementById('history-list');
+            let activeFilter = 'all';
+
+            function applyFilters() {
+                const q = (search.value || '').trim().toLowerCase();
+                list.querySelectorAll('.history-card').forEach(card => {
+                    const matchType = activeFilter === 'all' || card.dataset.type === activeFilter;
+                    const matchText = !q || card.textContent.toLowerCase().includes(q);
+                    card.style.display = matchType && matchText ? '' : 'none';
+                });
+            }
+
+            tabs.forEach(tab => {
+                tab.addEventListener('click', () => {
+                    tabs.forEach(t => t.classList.remove('active'));
+                    tab.classList.add('active');
+                    activeFilter = tab.dataset.filter;
+                    applyFilters();
+                });
+            });
+
+            search.addEventListener('input', applyFilters);
+
+            list.addEventListener('click', (e) => {
+                const card = e.target.closest('.history-card');
+                if (!card) return;
+                if (e.target.closest('.history-copy-btn')) {
+                    const text = card.querySelector('.history-snippet').textContent;
+                    navigator.clipboard && navigator.clipboard.writeText(text);
+                    if (window.CodeMorphUI) window.CodeMorphUI.showToast('Copied snippet to clipboard!', 'success');
+                } else if (e.target.closest('.history-del-btn')) {
+                    card.remove();
+                    if (window.CodeMorphUI) window.CodeMorphUI.showToast('History entry removed.', 'info');
+                }
+            });
+
+            document.getElementById('clear-history-btn').addEventListener('click', () => {
+                list.innerHTML = '';
+                if (window.CodeMorphUI) window.CodeMorphUI.showToast('All history cleared.', 'info');
+            });
+        });
+    </script>
+</body>
+</html>

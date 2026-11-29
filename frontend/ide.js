@@ -17,7 +17,6 @@ document.addEventListener('DOMContentLoaded', () => {
     const clearConsoleBtn = document.getElementById('clear-console-btn');
 
     const navDashboard = document.getElementById('nav-dashboard');
-    const navHistory = document.getElementById('nav-history');
 
     function showToast(message, type = 'info') {
         if (window.CodeMorphUI && window.CodeMorphUI.showToast) {
@@ -29,13 +28,6 @@ document.addEventListener('DOMContentLoaded', () => {
         navDashboard.addEventListener('click', (e) => {
             e.preventDefault();
             showToast('Dashboard analytics coming soon with backend integration!', 'info');
-        });
-    }
-
-    if (navHistory) {
-        navHistory.addEventListener('click', (e) => {
-            e.preventDefault();
-            showToast('History management will sync with MySQL backend.', 'info');
         });
     }
 
