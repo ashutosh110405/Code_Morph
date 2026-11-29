@@ -6,7 +6,6 @@
     <title>User Profile - CodeMorph</title>
     <link rel="icon" type="image/svg+xml" href="logo.svg">
     <link rel="stylesheet" href="style.css">
-    <!-- Google Fonts for modern UI typography -->
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
@@ -64,67 +63,169 @@
         </div>
     </aside>
 
-    <!-- Profile Main Content -->
+    <!-- Centered Profile Workspace -->
     <main class="profile-page-main">
         <div class="profile-container">
-            <!-- Card 1: User Identity & Stats -->
-            <div class="profile-card">
-                <div class="profile-header-group">
-                    <div class="profile-avatar-large" id="profile-avatar-large">AU</div>
-                    <div class="profile-title-details">
-                        <h2 class="profile-name" id="profile-name">Ashutosh Uttekar</h2>
-                        <span class="profile-email" id="profile-email">ashutosh110405@gmail.com</span>
-                        <div class="profile-badges">
-                            <span class="profile-badge badge-primary">Free Tier</span>
-                            <span class="profile-badge badge-success">Active</span>
+            <!-- Hero Identity Card with Geometric SVG Banner -->
+            <section class="profile-hero-card">
+                <div class="profile-banner">
+                    <svg class="profile-banner-svg" viewBox="0 0 820 88" preserveAspectRatio="xMidYMid slice" fill="none">
+                        <pattern id="cmDots" x="0" y="0" width="24" height="24" patternUnits="userSpaceOnUse">
+                            <circle cx="4" cy="4" r="1.5" fill="#fda4af" fill-opacity="0.55"/>
+                        </pattern>
+                        <rect width="820" height="88" fill="url(#cmDots)"/>
+                        <circle cx="720" cy="44" r="70" stroke="#fecdd3" stroke-width="1.5"/>
+                        <circle cx="720" cy="44" r="42" stroke="#fda4af" stroke-width="1.5"/>
+                        <path d="M620 88 L680 28 L740 88" stroke="#fecdd3" stroke-width="1.5"/>
+                    </svg>
+                </div>
+
+                <div class="profile-hero-body">
+                    <div class="profile-hero-top">
+                        <div class="profile-identity-row">
+                            <div class="profile-avatar-wrap">
+                                <div class="profile-avatar-large" id="profile-avatar-large">AU</div>
+                                <span class="profile-online-dot" title="Active"></span>
+                            </div>
+                            <div class="profile-title-details">
+                                <h1 class="profile-name" id="profile-name">Ashutosh Uttekar</h1>
+                                <div class="profile-email-row">
+                                    <span class="profile-email" id="profile-email">ashutosh110405@gmail.com</span>
+                                    <button type="button" class="profile-copy-btn" id="copy-email-btn" title="Copy Email">
+                                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="9" y="9" width="13" height="13" rx="2" ry="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg>
+                                    </button>
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="profile-hero-actions">
+                            <a href="index.html" class="btn btn-primary">
+                                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="16 18 22 12 16 6"/><polyline points="8 6 2 12 8 18"/></svg>
+                                <span>Open Converter</span>
+                            </a>
+                            <a href="auth.html" class="btn btn-secondary" id="signout-link">Sign Out</a>
+                        </div>
+                    </div>
+
+                    <div class="profile-badges">
+                        <span class="profile-badge badge-primary">Developer Free Tier</span>
+                        <span class="profile-badge badge-success">Verified Account</span>
+                    </div>
+                </div>
+            </section>
+
+            <!-- Stat Cards with Vector Icons -->
+            <section class="profile-stats-grid">
+                <div class="stat-card">
+                    <div class="stat-icon-box">
+                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"/></svg>
+                    </div>
+                    <div class="stat-meta">
+                        <span class="stat-box-label">Conversions</span>
+                        <span class="stat-box-value">24</span>
+                    </div>
+                </div>
+
+                <div class="stat-card">
+                    <div class="stat-icon-box">
+                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="16 18 22 12 16 6"/><polyline points="8 6 2 12 8 18"/></svg>
+                    </div>
+                    <div class="stat-meta">
+                        <span class="stat-box-label">Top Language</span>
+                        <span class="stat-box-value">Python</span>
+                    </div>
+                </div>
+
+                <div class="stat-card">
+                    <div class="stat-icon-box">
+                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg>
+                    </div>
+                    <div class="stat-meta">
+                        <span class="stat-box-label">Status</span>
+                        <span class="stat-box-value">Active</span>
+                    </div>
+                </div>
+            </section>
+
+            <!-- Visual Insights Row (Activity + Language Breakdown) -->
+            <section class="profile-visual-grid">
+                <!-- 7-Day Activity Graphic -->
+                <div class="profile-card">
+                    <div class="profile-card-head">
+                        <h2 class="profile-section-title">Weekly Activity</h2>
+                        <span class="profile-card-tag">Last 7 Days</span>
+                    </div>
+                    <div class="activity-chart">
+                        <div class="activity-col" title="Mon: 3 conversions">
+                            <div class="activity-bar" style="height: 36%;"></div>
+                            <span class="activity-day">Mon</span>
+                        </div>
+                        <div class="activity-col" title="Tue: 5 conversions">
+                            <div class="activity-bar" style="height: 60%;"></div>
+                            <span class="activity-day">Tue</span>
+                        </div>
+                        <div class="activity-col" title="Wed: 2 conversions">
+                            <div class="activity-bar" style="height: 26%;"></div>
+                            <span class="activity-day">Wed</span>
+                        </div>
+                        <div class="activity-col" title="Thu: 8 conversions">
+                            <div class="activity-bar is-peak" style="height: 92%;"></div>
+                            <span class="activity-day">Thu</span>
+                        </div>
+                        <div class="activity-col" title="Fri: 4 conversions">
+                            <div class="activity-bar" style="height: 48%;"></div>
+                            <span class="activity-day">Fri</span>
+                        </div>
+                        <div class="activity-col" title="Sat: 6 conversions">
+                            <div class="activity-bar" style="height: 70%;"></div>
+                            <span class="activity-day">Sat</span>
+                        </div>
+                        <div class="activity-col" title="Sun: 4 conversions">
+                            <div class="activity-bar" style="height: 46%;"></div>
+                            <span class="activity-day">Sun</span>
                         </div>
                     </div>
                 </div>
 
-                <!-- Basic Stats Grid -->
-                <div class="profile-stats-grid">
-                    <div class="stat-box">
-                        <span class="stat-box-label">Conversions</span>
-                        <span class="stat-box-value">24</span>
+                <!-- Language Usage Graphic -->
+                <div class="profile-card">
+                    <div class="profile-card-head">
+                        <h2 class="profile-section-title">Language Usage</h2>
+                        <span class="profile-card-tag">5 Languages</span>
                     </div>
-                    <div class="stat-box">
-                        <span class="stat-box-label">Favorite Language</span>
-                        <span class="stat-box-value">Python</span>
-                    </div>
-                    <div class="stat-box">
-                        <span class="stat-box-label">Account Status</span>
-                        <span class="stat-box-value">Verified</span>
-                    </div>
-                </div>
-            </div>
 
-            <!-- Card 2: Basic Account Details -->
-            <div class="profile-card">
-                <h3 class="profile-section-title">Account Information</h3>
-                <div class="profile-info-list">
-                    <div class="profile-info-row">
-                        <span class="info-label">Full Name</span>
-                        <span class="info-value" id="info-name">Ashutosh Uttekar</span>
+                    <div class="lang-bar-track" aria-label="Language Usage Breakdown">
+                        <div class="lang-seg-py" title="Python 45%"></div>
+                        <div class="lang-seg-js" title="JavaScript 25%"></div>
+                        <div class="lang-seg-cpp" title="C++ 15%"></div>
+                        <div class="lang-seg-java" title="Java 10%"></div>
+                        <div class="lang-seg-c" title="C 5%"></div>
                     </div>
-                    <div class="profile-info-row">
-                        <span class="info-label">Email Address</span>
-                        <span class="info-value" id="info-email">ashutosh110405@gmail.com</span>
-                    </div>
-                    <div class="profile-info-row">
-                        <span class="info-label">Current Plan</span>
-                        <span class="info-value">Developer Free Tier</span>
-                    </div>
-                    <div class="profile-info-row">
-                        <span class="info-label">Conversion Engine</span>
-                        <span class="info-value">Client-Side Transpiler (Local Mode)</span>
-                    </div>
-                </div>
 
-                <div class="profile-actions-row">
-                    <a href="index.html" class="btn btn-primary">Open Code Converter</a>
-                    <a href="auth.html" class="btn btn-secondary" id="signout-link">Sign Out</a>
+                    <div class="lang-legend-grid">
+                        <div class="lang-legend-item">
+                            <span class="lang-legend-left"><span class="legend-dot dot-py"></span>Python</span>
+                            <span class="lang-pct">45%</span>
+                        </div>
+                        <div class="lang-legend-item">
+                            <span class="lang-legend-left"><span class="legend-dot dot-js"></span>JavaScript</span>
+                            <span class="lang-pct">25%</span>
+                        </div>
+                        <div class="lang-legend-item">
+                            <span class="lang-legend-left"><span class="legend-dot dot-cpp"></span>C++</span>
+                            <span class="lang-pct">15%</span>
+                        </div>
+                        <div class="lang-legend-item">
+                            <span class="lang-legend-left"><span class="legend-dot dot-java"></span>Java</span>
+                            <span class="lang-pct">10%</span>
+                        </div>
+                        <div class="lang-legend-item">
+                            <span class="lang-legend-left"><span class="legend-dot dot-c"></span>C</span>
+                            <span class="lang-pct">5%</span>
+                        </div>
+                    </div>
                 </div>
-            </div>
+            </section>
         </div>
     </main>
 
@@ -134,34 +235,36 @@
     <script src="ui.js"></script>
     <script>
         document.addEventListener('DOMContentLoaded', () => {
-            // Hydrate profile data from localStorage if available
-            const savedUser = JSON.parse(localStorage.getItem('codemorph_user') || 'null');
-            if (savedUser) {
-                const name = savedUser.name || 'Ashutosh Uttekar';
-                const email = savedUser.email || 'ashutosh110405@gmail.com';
-                const initials = savedUser.initials || 'AU';
-
-                // Profile elements
-                document.getElementById('profile-name').textContent = name;
-                document.getElementById('profile-email').textContent = email;
-                document.getElementById('profile-avatar-large').textContent = initials;
-                document.getElementById('info-name').textContent = name;
-                document.getElementById('info-email').textContent = email;
-
-                // Sidebar elements
-                document.getElementById('sidebar-name').textContent = name;
-                document.getElementById('sidebar-email').textContent = email;
-                document.getElementById('sidebar-avatar').textContent = initials;
-            }
-
-            // Toast helper
             function showToast(message, type = 'info') {
                 if (window.CodeMorphUI && window.CodeMorphUI.showToast) {
                     window.CodeMorphUI.showToast(message, type);
                 }
             }
 
-            // Navigation placeholders
+            const savedUser = JSON.parse(localStorage.getItem('codemorph_user') || 'null');
+            if (savedUser) {
+                const name = savedUser.name || 'Ashutosh Uttekar';
+                const email = savedUser.email || 'ashutosh110405@gmail.com';
+                const initials = savedUser.initials || 'AU';
+
+                document.getElementById('profile-name').textContent = name;
+                document.getElementById('profile-email').textContent = email;
+                document.getElementById('profile-avatar-large').textContent = initials;
+                document.getElementById('sidebar-name').textContent = name;
+                document.getElementById('sidebar-email').textContent = email;
+                document.getElementById('sidebar-avatar').textContent = initials;
+            }
+
+            const copyEmailBtn = document.getElementById('copy-email-btn');
+            if (copyEmailBtn) {
+                copyEmailBtn.addEventListener('click', () => {
+                    const emailText = document.getElementById('profile-email').textContent;
+                    navigator.clipboard.writeText(emailText).then(() => {
+                        showToast('Email copied to clipboard!', 'success');
+                    });
+                });
+            }
+
             const navDashboard = document.getElementById('nav-dashboard');
             const navHistory = document.getElementById('nav-history');
             if (navDashboard) {
@@ -173,11 +276,10 @@
             if (navHistory) {
                 navHistory.addEventListener('click', (e) => {
                     e.preventDefault();
-                    showToast('Conversion history is active for your account.', 'info');
+                    showToast('History management will sync with MySQL backend.', 'info');
                 });
             }
 
-            // Sign out handler
             const signoutLink = document.getElementById('signout-link');
             if (signoutLink) {
                 signoutLink.addEventListener('click', () => {
