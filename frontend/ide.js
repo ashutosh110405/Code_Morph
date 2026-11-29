@@ -1,6 +1,4 @@
-// ========================================================
 // CodeMorph - Virtual IDE Script (Code Editor + Console)
-// ========================================================
 
 document.addEventListener('DOMContentLoaded', () => {
     const ideLang = document.getElementById('ide-lang');

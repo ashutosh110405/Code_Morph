@@ -340,10 +340,8 @@ int main() {
         const dateStr = new Date().toLocaleDateString();
 
         if (preserveComments) {
-            convertedLines.push(`// ==========================================`);
             convertedLines.push(`// Converted from: ${from.toUpperCase()} to ${to.toUpperCase()}`);
             convertedLines.push(`// Generated via CodeMorph on ${dateStr}`);
-            convertedLines.push(`// ==========================================`);
             convertedLines.push(``);
         }
 

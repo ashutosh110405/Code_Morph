@@ -26,18 +26,14 @@ document.addEventListener('DOMContentLoaded', () => {
     const googleAuthBtn = document.getElementById('google-auth-btn');
     const forgotPasswordLink = document.getElementById('forgot-password-link');
 
-    // --------------------------------------------------------
     // Toast Notification System
-    // --------------------------------------------------------
     function showToast(message, type = 'info') {
         if (window.CodeMorphUI && window.CodeMorphUI.showToast) {
             window.CodeMorphUI.showToast(message, type);
         }
     }
 
-    // --------------------------------------------------------
     // Tab Switching (Sign In vs Sign Up)
-    // --------------------------------------------------------
     function setAuthTab(tab) {
         if (tab === 'login') {
             tabLoginBtn.classList.add('active');
@@ -74,9 +70,7 @@ document.addEventListener('DOMContentLoaded', () => {
         });
     }
 
-    // --------------------------------------------------------
     // Password Visibility Toggles
-    // --------------------------------------------------------
     document.querySelectorAll('.password-toggle-btn').forEach(button => {
         button.addEventListener('click', () => {
             const targetId = button.getAttribute('data-target');
@@ -96,9 +90,7 @@ document.addEventListener('DOMContentLoaded', () => {
         });
     });
 
-    // --------------------------------------------------------
     // Real-Time Password Strength Meter
-    // --------------------------------------------------------
     if (signupPasswordInput) {
         signupPasswordInput.addEventListener('input', () => {
             const val = signupPasswordInput.value;
@@ -151,9 +143,7 @@ document.addEventListener('DOMContentLoaded', () => {
         signupConfirmPasswordInput.addEventListener('input', checkPasswordMatch);
     }
 
-    // --------------------------------------------------------
     // Form Submission Handlers
-    // --------------------------------------------------------
     if (loginForm) {
         loginForm.addEventListener('submit', (e) => {
             e.preventDefault();

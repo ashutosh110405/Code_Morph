@@ -3,8 +3,9 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>User Profile - CodeMorph</title>
+    <title>User Profile &amp; Settings - CodeMorph</title>
     <link rel="icon" type="image/svg+xml" href="logo.svg">
+    <script>if (localStorage.getItem('codemorph_theme') === 'dark') document.documentElement.setAttribute('data-theme', 'dark');</script>
     <link rel="stylesheet" href="style.css">
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -63,10 +64,10 @@
         </div>
     </aside>
 
-    <!-- Centered Profile Workspace -->
+    <!-- Centered Profile & Settings Workspace -->
     <main class="profile-page-main">
         <div class="profile-container">
-            <!-- Hero Identity Card with Geometric SVG Banner -->
+            <!-- Hero Identity Card -->
             <section class="profile-hero-card">
                 <div class="profile-banner">
                     <svg class="profile-banner-svg" viewBox="0 0 820 88" preserveAspectRatio="xMidYMid slice" fill="none">
@@ -95,6 +96,7 @@
                                         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="9" y="9" width="13" height="13" rx="2" ry="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg>
                                     </button>
                                 </div>
+                                <p class="profile-bio" id="profile-bio">Developer • CodeMorph Studio</p>
                             </div>
                         </div>
 
@@ -114,7 +116,7 @@
                 </div>
             </section>
 
-            <!-- Stat Cards with Vector Icons -->
+            <!-- Stat Cards -->
             <section class="profile-stats-grid">
                 <div class="stat-card">
                     <div class="stat-icon-box">
@@ -132,7 +134,7 @@
                     </div>
                     <div class="stat-meta">
                         <span class="stat-box-label">Top Language</span>
-                        <span class="stat-box-value">Python</span>
+                        <span class="stat-box-value" id="stat-top-lang">Python</span>
                     </div>
                 </div>
 
@@ -147,53 +149,29 @@
                 </div>
             </section>
 
-            <!-- Visual Insights Row (Activity + Language Breakdown) -->
+            <!-- Visual Insights Row -->
             <section class="profile-visual-grid">
-                <!-- 7-Day Activity Graphic -->
                 <div class="profile-card">
                     <div class="profile-card-head">
                         <h2 class="profile-section-title">Weekly Activity</h2>
                         <span class="profile-card-tag">Last 7 Days</span>
                     </div>
                     <div class="activity-chart">
-                        <div class="activity-col" title="Mon: 3 conversions">
-                            <div class="activity-bar" style="height: 36%;"></div>
-                            <span class="activity-day">Mon</span>
-                        </div>
-                        <div class="activity-col" title="Tue: 5 conversions">
-                            <div class="activity-bar" style="height: 60%;"></div>
-                            <span class="activity-day">Tue</span>
-                        </div>
-                        <div class="activity-col" title="Wed: 2 conversions">
-                            <div class="activity-bar" style="height: 26%;"></div>
-                            <span class="activity-day">Wed</span>
-                        </div>
-                        <div class="activity-col" title="Thu: 8 conversions">
-                            <div class="activity-bar is-peak" style="height: 92%;"></div>
-                            <span class="activity-day">Thu</span>
-                        </div>
-                        <div class="activity-col" title="Fri: 4 conversions">
-                            <div class="activity-bar" style="height: 48%;"></div>
-                            <span class="activity-day">Fri</span>
-                        </div>
-                        <div class="activity-col" title="Sat: 6 conversions">
-                            <div class="activity-bar" style="height: 70%;"></div>
-                            <span class="activity-day">Sat</span>
-                        </div>
-                        <div class="activity-col" title="Sun: 4 conversions">
-                            <div class="activity-bar" style="height: 46%;"></div>
-                            <span class="activity-day">Sun</span>
-                        </div>
+                        <div class="activity-col" title="Mon: 3 conversions"><div class="activity-bar" style="height: 36%;"></div><span class="activity-day">Mon</span></div>
+                        <div class="activity-col" title="Tue: 5 conversions"><div class="activity-bar" style="height: 60%;"></div><span class="activity-day">Tue</span></div>
+                        <div class="activity-col" title="Wed: 2 conversions"><div class="activity-bar" style="height: 26%;"></div><span class="activity-day">Wed</span></div>
+                        <div class="activity-col" title="Thu: 8 conversions"><div class="activity-bar is-peak" style="height: 92%;"></div><span class="activity-day">Thu</span></div>
+                        <div class="activity-col" title="Fri: 4 conversions"><div class="activity-bar" style="height: 48%;"></div><span class="activity-day">Fri</span></div>
+                        <div class="activity-col" title="Sat: 6 conversions"><div class="activity-bar" style="height: 70%;"></div><span class="activity-day">Sat</span></div>
+                        <div class="activity-col" title="Sun: 4 conversions"><div class="activity-bar" style="height: 46%;"></div><span class="activity-day">Sun</span></div>
                     </div>
                 </div>
 
-                <!-- Language Usage Graphic -->
                 <div class="profile-card">
                     <div class="profile-card-head">
                         <h2 class="profile-section-title">Language Usage</h2>
                         <span class="profile-card-tag">5 Languages</span>
                     </div>
-
                     <div class="lang-bar-track" aria-label="Language Usage Breakdown">
                         <div class="lang-seg-py" title="Python 45%"></div>
                         <div class="lang-seg-js" title="JavaScript 25%"></div>
@@ -201,30 +179,70 @@
                         <div class="lang-seg-java" title="Java 10%"></div>
                         <div class="lang-seg-c" title="C 5%"></div>
                     </div>
-
                     <div class="lang-legend-grid">
-                        <div class="lang-legend-item">
-                            <span class="lang-legend-left"><span class="legend-dot dot-py"></span>Python</span>
-                            <span class="lang-pct">45%</span>
-                        </div>
-                        <div class="lang-legend-item">
-                            <span class="lang-legend-left"><span class="legend-dot dot-js"></span>JavaScript</span>
-                            <span class="lang-pct">25%</span>
-                        </div>
-                        <div class="lang-legend-item">
-                            <span class="lang-legend-left"><span class="legend-dot dot-cpp"></span>C++</span>
-                            <span class="lang-pct">15%</span>
-                        </div>
-                        <div class="lang-legend-item">
-                            <span class="lang-legend-left"><span class="legend-dot dot-java"></span>Java</span>
-                            <span class="lang-pct">10%</span>
-                        </div>
-                        <div class="lang-legend-item">
-                            <span class="lang-legend-left"><span class="legend-dot dot-c"></span>C</span>
-                            <span class="lang-pct">5%</span>
-                        </div>
+                        <div class="lang-legend-item"><span class="lang-legend-left"><span class="legend-dot dot-py"></span>Python</span><span class="lang-pct">45%</span></div>
+                        <div class="lang-legend-item"><span class="lang-legend-left"><span class="legend-dot dot-js"></span>JavaScript</span><span class="lang-pct">25%</span></div>
+                        <div class="lang-legend-item"><span class="lang-legend-left"><span class="legend-dot dot-cpp"></span>C++</span><span class="lang-pct">15%</span></div>
+                        <div class="lang-legend-item"><span class="lang-legend-left"><span class="legend-dot dot-java"></span>Java</span><span class="lang-pct">10%</span></div>
+                        <div class="lang-legend-item"><span class="lang-legend-left"><span class="legend-dot dot-c"></span>C</span><span class="lang-pct">5%</span></div>
                     </div>
                 </div>
+            </section>
+
+            <!-- Profile & App Settings Card -->
+            <section class="profile-card">
+                <div class="profile-card-head">
+                    <h2 class="profile-section-title">Profile &amp; Workspace Settings</h2>
+                    <span class="profile-card-tag">Saved Locally</span>
+                </div>
+
+                <form id="profile-settings-form" class="settings-grid">
+                    <!-- Left Column: Edit User Details -->
+                    <div class="settings-col">
+                        <div class="settings-field">
+                            <label for="setting-name" class="settings-label">Full Name</label>
+                            <input type="text" id="setting-name" class="settings-input" placeholder="Your full name" required>
+                        </div>
+                        <div class="settings-field">
+                            <label for="setting-email" class="settings-label">Email Address</label>
+                            <input type="email" id="setting-email" class="settings-input" placeholder="name@company.com" required>
+                        </div>
+                        <div class="settings-field">
+                            <label for="setting-bio" class="settings-label">Role / Bio</label>
+                            <input type="text" id="setting-bio" class="settings-input" placeholder="e.g. Full-Stack Developer">
+                        </div>
+                    </div>
+
+                    <!-- Right Column: Appearance & Preferences -->
+                    <div class="settings-col">
+                        <div class="settings-field">
+                            <span class="settings-label">Appearance</span>
+                            <div class="theme-segmented">
+                                <button type="button" class="theme-seg-btn" id="theme-light-btn" data-theme="light">
+                                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="5"/><line x1="12" y1="1" x2="12" y2="3"/><line x1="12" y1="21" x2="12" y2="23"/><line x1="4.22" y1="4.22" x2="5.64" y2="5.64"/><line x1="18.36" y1="18.36" x2="19.78" y2="19.78"/><line x1="1" y1="12" x2="3" y2="12"/><line x1="21" y1="12" x2="23" y2="12"/><line x1="4.22" y1="19.78" x2="5.64" y2="18.36"/><line x1="18.36" y1="5.64" x2="19.78" y2="4.22"/></svg>
+                                    <span>Light</span>
+                                </button>
+                                <button type="button" class="theme-seg-btn" id="theme-dark-btn" data-theme="dark">
+                                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/></svg>
+                                    <span>Dark</span>
+                                </button>
+                            </div>
+                        </div>
+
+                        <div class="settings-field">
+                            <label for="setting-font-size" class="settings-label">Editor Font Size</label>
+                            <select id="setting-font-size" class="custom-select">
+                                <option value="12.5px">Compact (12.5px)</option>
+                                <option value="13.5px" selected>Standard (13.5px)</option>
+                                <option value="15px">Large (15px)</option>
+                            </select>
+                        </div>
+
+                        <div class="settings-actions">
+                            <button type="submit" class="btn btn-primary">Save Settings</button>
+                        </div>
+                    </div>
+                </form>
             </section>
         </div>
     </main>
@@ -241,51 +259,122 @@
                 }
             }
 
-            const savedUser = JSON.parse(localStorage.getItem('codemorph_user') || 'null');
-            if (savedUser) {
-                const name = savedUser.name || 'Ashutosh Uttekar';
-                const email = savedUser.email || 'ashutosh110405@gmail.com';
-                const initials = savedUser.initials || 'AU';
+            const settingName = document.getElementById('setting-name');
+            const settingEmail = document.getElementById('setting-email');
+            const settingBio = document.getElementById('setting-bio');
+            const settingFontSize = document.getElementById('setting-font-size');
+            const themeLightBtn = document.getElementById('theme-light-btn');
+            const themeDarkBtn = document.getElementById('theme-dark-btn');
+
+            function renderUser(user) {
+                const name = user.name || 'Ashutosh Uttekar';
+                const email = user.email || 'ashutosh110405@gmail.com';
+                const bio = user.bio || 'Developer • CodeMorph Studio';
+                const initials = user.initials || 'AU';
 
                 document.getElementById('profile-name').textContent = name;
                 document.getElementById('profile-email').textContent = email;
+                document.getElementById('profile-bio').textContent = bio;
                 document.getElementById('profile-avatar-large').textContent = initials;
                 document.getElementById('sidebar-name').textContent = name;
                 document.getElementById('sidebar-email').textContent = email;
                 document.getElementById('sidebar-avatar').textContent = initials;
+
+                settingName.value = name;
+                settingEmail.value = email;
+                settingBio.value = bio;
             }
 
-            const copyEmailBtn = document.getElementById('copy-email-btn');
-            if (copyEmailBtn) {
-                copyEmailBtn.addEventListener('click', () => {
-                    const emailText = document.getElementById('profile-email').textContent;
-                    navigator.clipboard.writeText(emailText).then(() => {
-                        showToast('Email copied to clipboard!', 'success');
-                    });
-                });
-            }
+            const savedUser = JSON.parse(localStorage.getItem('codemorph_user') || 'null') || {
+                isLoggedIn: true,
+                name: 'Ashutosh Uttekar',
+                email: 'ashutosh110405@gmail.com',
+                bio: 'Developer • CodeMorph Studio',
+                initials: 'AU'
+            };
+            renderUser(savedUser);
 
-            const navDashboard = document.getElementById('nav-dashboard');
-            const navHistory = document.getElementById('nav-history');
-            if (navDashboard) {
-                navDashboard.addEventListener('click', (e) => {
-                    e.preventDefault();
-                    showToast('Dashboard analytics coming soon with backend integration!', 'info');
-                });
+            // Theme toggle state
+            function syncThemeButtons(theme) {
+                themeLightBtn.classList.toggle('active', theme !== 'dark');
+                themeDarkBtn.classList.toggle('active', theme === 'dark');
             }
-            if (navHistory) {
-                navHistory.addEventListener('click', (e) => {
-                    e.preventDefault();
-                    showToast('History management will sync with MySQL backend.', 'info');
-                });
-            }
+            syncThemeButtons(localStorage.getItem('codemorph_theme') || 'light');
 
-            const signoutLink = document.getElementById('signout-link');
-            if (signoutLink) {
-                signoutLink.addEventListener('click', () => {
-                    localStorage.removeItem('codemorph_user');
+            [themeLightBtn, themeDarkBtn].forEach(btn => {
+                btn.addEventListener('click', () => {
+                    const theme = btn.getAttribute('data-theme');
+                    if (window.CodeMorphUI && window.CodeMorphUI.applyTheme) {
+                        window.CodeMorphUI.applyTheme(theme);
+                    }
+                    syncThemeButtons(theme);
+                    showToast(`Switched to ${theme.charAt(0).toUpperCase() + theme.slice(1)} Mode`, 'info');
                 });
-            }
+            });
+
+            // Load editor preferences
+            const savedPrefs = JSON.parse(localStorage.getItem('codemorph_prefs') || 'null') || {
+                fontSize: '13.5px'
+            };
+            settingFontSize.value = savedPrefs.fontSize || '13.5px';
+
+            // Save Profile & Settings
+            document.getElementById('profile-settings-form').addEventListener('submit', (e) => {
+                e.preventDefault();
+                const name = settingName.value.trim();
+                const email = settingEmail.value.trim();
+                const bio = settingBio.value.trim() || 'Developer • CodeMorph Studio';
+                if (!name || !email) {
+                    showToast('Name and email are required.', 'warning');
+                    return;
+                }
+
+                const parts = name.split(/\s+/);
+                const initials = parts.length > 1
+                    ? (parts[0][0] + parts[parts.length - 1][0]).toUpperCase()
+                    : name.slice(0, 2).toUpperCase();
+
+                const updatedUser = {
+                    ...savedUser,
+                    isLoggedIn: true,
+                    name,
+                    email,
+                    bio,
+                    initials
+                };
+                localStorage.setItem('codemorph_user', JSON.stringify(updatedUser));
+                localStorage.setItem('codemorph_prefs', JSON.stringify({
+                    fontSize: settingFontSize.value
+                }));
+
+                if (window.CodeMorphUI && window.CodeMorphUI.applyPreferences) {
+                    window.CodeMorphUI.applyPreferences();
+                }
+
+                renderUser(updatedUser);
+                showToast('Profile & preferences saved!', 'success');
+            });
+
+            document.getElementById('copy-email-btn').addEventListener('click', () => {
+                const emailText = document.getElementById('profile-email').textContent;
+                navigator.clipboard.writeText(emailText).then(() => {
+                    showToast('Email copied to clipboard!', 'success');
+                });
+            });
+
+            document.getElementById('nav-dashboard').addEventListener('click', (e) => {
+                e.preventDefault();
+                showToast('Dashboard analytics coming soon with backend integration!', 'info');
+            });
+
+            document.getElementById('nav-history').addEventListener('click', (e) => {
+                e.preventDefault();
+                showToast('History management will sync with MySQL backend.', 'info');
+            });
+
+            document.getElementById('signout-link').addEventListener('click', () => {
+                localStorage.removeItem('codemorph_user');
+            });
         });
     </script>
 </body>

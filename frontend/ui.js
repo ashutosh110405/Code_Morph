@@ -2,6 +2,26 @@
 // Logo Protection • Enhanced Popups • Target-Aware Context Menu 
 
 (function () {
+    // Apply saved theme immediately across all pages
+    const initialTheme = localStorage.getItem('codemorph_theme') || 'light';
+    document.documentElement.setAttribute('data-theme', initialTheme);
+
+    function applyTheme(theme) {
+        const next = theme === 'dark' ? 'dark' : 'light';
+        document.documentElement.setAttribute('data-theme', next);
+        localStorage.setItem('codemorph_theme', next);
+    }
+
+    function applyPreferences() {
+        const prefs = JSON.parse(localStorage.getItem('codemorph_prefs') || 'null');
+        if (!prefs) return;
+        if (prefs.fontSize) {
+            document.querySelectorAll('.code-textarea, .line-gutter').forEach(el => {
+                el.style.fontSize = prefs.fontSize;
+            });
+        }
+    }
+
     const toastIcons = {
         success: `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"/><polyline points="22 4 12 14.01 9 11.01"/></svg>`,
         info: `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"/></svg>`,
@@ -63,9 +83,7 @@
         }, 3400);
     }
 
-    // --------------------------------------------------------
     // Clipboard Helpers
-    // --------------------------------------------------------
     async function writeClipboard(text, successMsg) {
         if (!text) return;
         try {
@@ -115,9 +133,7 @@
         el.dispatchEvent(new Event('input', { bubbles: true }));
     }
 
-    // --------------------------------------------------------
     // Logo Copy & Drag Protection
-    // --------------------------------------------------------
     function protectLogoElements() {
         const logoSelectors = '.brand-mark, .auth-badge-icon, .logo-img, .brand-link';
         document.querySelectorAll(logoSelectors).forEach(el => {
@@ -137,9 +153,7 @@
         });
     }
 
-    // --------------------------------------------------------
     // Target-Aware Custom Right-Click Context Menu
-    // --------------------------------------------------------
     function initCustomContextMenu() {
         const menu = document.createElement('div');
         menu.id = 'cm-context-menu';
@@ -338,9 +352,10 @@
     }
 
     document.addEventListener('DOMContentLoaded', () => {
+        applyPreferences();
         protectLogoElements();
         initCustomContextMenu();
     });
 
-    window.CodeMorphUI = { showToast };
+    window.CodeMorphUI = { showToast, applyTheme, applyPreferences };
 })();
