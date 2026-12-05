@@ -1816,6 +1816,200 @@ body.auth-standalone {
     color: var(--text-secondary);
     overflow-x: auto;
 }
+.dash-workspace {
+    overflow-y: auto;
+}
+.dash-kpi-grid {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 14px;
+}
+.dash-trend {
+    font-size: 11px;
+    font-weight: 600;
+    color: var(--text-muted);
+}
+.dash-trend-up {
+    color: var(--status-success-text);
+}
+.dash-grid-2 {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 16px;
+}
+.dash-legend-inline {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 14px;
+}
+.dash-legend-chip {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    font-size: 12px;
+    font-weight: 600;
+    color: var(--text-muted);
+}
+.dot-crimson {
+    background-color: var(--crimson);
+}
+.dot-ide {
+    background-color: #2563eb;
+}
+.dot-prompt {
+    background-color: #d97706;
+}
+.dash-grouped-chart {
+    height: 150px;
+    display: flex;
+    align-items: flex-end;
+    justify-content: space-between;
+    gap: 10px;
+    padding-top: 8px;
+}
+.dash-bar-group {
+    flex: 1;
+    height: 100%;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: flex-end;
+    gap: 6px;
+}
+.dash-bars-pair {
+    flex: 1;
+    width: 100%;
+    display: flex;
+    align-items: flex-end;
+    justify-content: center;
+    gap: 3px;
+}
+.dash-bar {
+    width: 10px;
+    border-radius: 4px 4px 2px 2px;
+}
+.bar-crimson {
+    background-color: var(--crimson);
+}
+.bar-ide {
+    background-color: #2563eb;
+}
+.bar-prompt {
+    background-color: #d97706;
+}
+.dash-donut-row {
+    display: flex;
+    align-items: center;
+    gap: 22px;
+}
+.dash-donut-wrap {
+    position: relative;
+    width: 126px;
+    height: 126px;
+    flex-shrink: 0;
+}
+.dash-donut-svg {
+    width: 100%;
+    height: 100%;
+    transform: rotate(-90deg);
+}
+.donut-track {
+    fill: none;
+    stroke: var(--bg-hover);
+    stroke-width: 12;
+}
+.donut-fill {
+    fill: none;
+    stroke: var(--crimson);
+    stroke-width: 12;
+    stroke-linecap: round;
+}
+.dash-donut-center {
+    position: absolute;
+    inset: 0;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+}
+.dash-donut-val {
+    font-size: 20px;
+    font-weight: 800;
+    color: var(--text-main);
+}
+.dash-donut-lbl {
+    font-size: 11px;
+    font-weight: 600;
+    color: var(--text-muted);
+}
+.dash-progress-list,
+.dash-lang-bars,
+.dash-recent-list {
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+    gap: 11px;
+}
+.dash-prog-item {
+    display: flex;
+    flex-direction: column;
+    gap: 5px;
+}
+.dash-prog-head {
+    display: flex;
+    justify-content: space-between;
+    font-size: 12.5px;
+    font-weight: 600;
+    color: var(--text-secondary);
+}
+.dash-prog-track {
+    height: 8px;
+    border-radius: 999px;
+    background-color: var(--bg-hover);
+    overflow: hidden;
+}
+.dash-prog-fill {
+    display: block;
+    height: 100%;
+    border-radius: 999px;
+}
+.fill-crimson {
+    background-color: var(--crimson);
+}
+.fill-green {
+    background-color: #16a34a;
+}
+.fill-blue {
+    background-color: #2563eb;
+}
+.fill-dark {
+    background-color: var(--text-main);
+}
+.fill-amber {
+    background-color: #d97706;
+}
+.fill-muted {
+    background-color: var(--text-muted);
+}
+.dash-recent-item {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    padding: 8px 10px;
+    border-radius: 8px;
+    background-color: var(--bg-body);
+    border: 1px solid var(--border-color);
+}
+.dash-recent-title {
+    flex: 1;
+    font-size: 12.5px;
+    font-weight: 600;
+    color: var(--text-main);
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+}
 @keyframes spin {
     to {
         transform: rotate(360deg);
@@ -1884,7 +2078,9 @@ body.auth-standalone {
 @media (max-width: 760px) {
     .profile-stats-grid,
     .profile-visual-grid,
-    .settings-grid {
+    .settings-grid,
+    .dash-kpi-grid,
+    .dash-grid-2 {
         grid-template-columns: 1fr;
     }
 }

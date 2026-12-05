@@ -30,16 +30,6 @@ document.addEventListener('DOMContentLoaded', () => {
         if (historyCountBadge) historyCountBadge.textContent = sessionConversions;
     }
 
-    // Sidebar & Navigation feedback
-    const navDashboard = document.getElementById('nav-dashboard');
-
-    if (navDashboard) {
-        navDashboard.addEventListener('click', (e) => {
-            e.preventDefault();
-            showToast('Dashboard analytics coming soon with backend integration!', 'info');
-        });
-    }
-
     // Load user info from localStorage if available
     const savedUser = JSON.parse(localStorage.getItem('codemorph_user') || 'null');
     if (savedUser) {

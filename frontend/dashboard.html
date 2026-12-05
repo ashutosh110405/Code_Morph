@@ -1,0 +1,328 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Dashboard - CodeMorph</title>
+    <link rel="icon" type="image/svg+xml" href="logo.svg">
+    <script>if (localStorage.getItem('codemorph_theme') === 'dark') document.documentElement.setAttribute('data-theme', 'dark');</script>
+    <link rel="stylesheet" href="style.css">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Fira+Code:wght@400;500;600&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+</head>
+<body>
+
+    <aside class="sidebar">
+        <div class="sidebar-header">
+            <a href="index.html" class="brand-link">
+                <div class="brand-mark">
+                    <img src="logo.svg" alt="CodeMorph Logo" class="logo-img" draggable="false">
+                </div>
+                <span class="brand-text">Code<span>Morph</span></span>
+            </a>
+            <span class="tagline">Convert • Debug • Create</span>
+        </div>
+
+        <nav class="sidebar-nav">
+            <a href="index.html" class="nav-item">
+                <svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="16 18 22 12 16 6"/><polyline points="8 6 2 12 8 18"/></svg>
+                <span>Converter</span>
+            </a>
+            <a href="ide.html" class="nav-item">
+                <svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="2" y="3" width="20" height="14" rx="2"/><line x1="8" y1="21" x2="16" y2="21"/><line x1="12" y1="17" x2="12" y2="21"/></svg>
+                <span>Virtual IDE</span>
+            </a>
+            <a href="prompt.html" class="nav-item">
+                <svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"/></svg>
+                <span>Prompt to Code</span>
+            </a>
+            <a href="dashboard.html" class="nav-item active" id="nav-dashboard">
+                <svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="7" height="7"/><rect x="14" y="3" width="7" height="7"/><rect x="14" y="14" width="7" height="7"/><rect x="3" y="14" width="7" height="7"/></svg>
+                <span>Dashboard</span>
+            </a>
+            <a href="history.html" class="nav-item" id="nav-history">
+                <svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg>
+                <span>History</span>
+            </a>
+            <a href="profile.html" class="nav-item">
+                <svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg>
+                <span>Profile</span>
+            </a>
+        </nav>
+
+        <div class="sidebar-footer">
+            <a href="profile.html" class="user-profile-card" title="View Profile">
+                <div class="avatar" id="sidebar-avatar">AU</div>
+                <div class="user-details">
+                    <span class="user-name" id="sidebar-name">Ashutosh Uttekar</span>
+                    <span class="user-email" id="sidebar-email">ashutosh110405@gmail.com</span>
+                </div>
+            </a>
+            <a href="auth.html" class="sidebar-auth-link" id="auth-action-link">Sign In / Switch Account</a>
+        </div>
+    </aside>
+
+    <main class="main-workspace dash-workspace">
+        <div class="studio-header">
+            <div class="studio-title-group">
+                <div class="title-row">
+                    <h1 class="studio-title">Dashboard</h1>
+                    <span class="engine-badge">
+                        <span class="engine-dot"></span>
+                        Analytics
+                    </span>
+                </div>
+            </div>
+
+            <div class="studio-quick-actions">
+                <a href="index.html" class="btn btn-primary">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="16 18 22 12 16 6"/><polyline points="8 6 2 12 8 18"/></svg>
+                    <span>New Conversion</span>
+                </a>
+                <a href="ide.html" class="btn btn-outline">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polygon points="5 3 19 12 5 21 5 3"/></svg>
+                    <span>Open IDE</span>
+                </a>
+                <a href="auth.html" class="btn btn-outline" title="Sign In or Create Account">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M15 3h4a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2h-4"/><polyline points="10 17 15 12 10 7"/><line x1="15" y1="12" x2="3" y2="12"/></svg>
+                    <span>Sign In</span>
+                </a>
+            </div>
+        </div>
+
+        <!-- KPI Summary Row -->
+        <section class="dash-kpi-grid">
+            <div class="stat-card">
+                <div class="stat-icon-box">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="16 18 22 12 16 6"/><polyline points="8 6 2 12 8 18"/></svg>
+                </div>
+                <div class="stat-meta">
+                    <span class="stat-box-label">Conversions</span>
+                    <span class="stat-box-value">24</span>
+                    <span class="dash-trend dash-trend-up">+18% this week</span>
+                </div>
+            </div>
+
+            <div class="stat-card">
+                <div class="stat-icon-box">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="2" y="3" width="20" height="14" rx="2"/><line x1="8" y1="21" x2="16" y2="21"/><line x1="12" y1="17" x2="12" y2="21"/></svg>
+                </div>
+                <div class="stat-meta">
+                    <span class="stat-box-label">IDE Runs</span>
+                    <span class="stat-box-value">19</span>
+                    <span class="dash-trend dash-trend-up">89% pass rate</span>
+                </div>
+            </div>
+
+            <div class="stat-card">
+                <div class="stat-icon-box">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"/></svg>
+                </div>
+                <div class="stat-meta">
+                    <span class="stat-box-label">AI Prompts</span>
+                    <span class="stat-box-value">14</span>
+                    <span class="dash-trend">Python top target</span>
+                </div>
+            </div>
+
+            <div class="stat-card">
+                <div class="stat-icon-box">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/></svg>
+                </div>
+                <div class="stat-meta">
+                    <span class="stat-box-label">Saved Files</span>
+                    <span class="stat-box-value">8</span>
+                    <span class="dash-trend">4 languages</span>
+                </div>
+            </div>
+        </section>
+
+        <!-- Primary Charts Row -->
+        <section class="dash-grid-2">
+            <!-- Grouped Weekly Activity Bar Chart -->
+            <div class="profile-card">
+                <div class="profile-card-head">
+                    <h2 class="profile-section-title">Weekly Activity Breakdown</h2>
+                    <span class="profile-card-tag">Last 7 Days</span>
+                </div>
+                <div class="dash-legend-inline">
+                    <span class="dash-legend-chip"><span class="legend-dot dot-crimson"></span>Conversions</span>
+                    <span class="dash-legend-chip"><span class="legend-dot dot-ide"></span>IDE Runs</span>
+                    <span class="dash-legend-chip"><span class="legend-dot dot-prompt"></span>Prompts</span>
+                </div>
+                <div class="dash-grouped-chart">
+                    <div class="dash-bar-group" title="Mon: 4 Conversions, 3 IDE, 2 Prompts">
+                        <div class="dash-bars-pair">
+                            <span class="dash-bar bar-crimson" style="height: 48%;"></span>
+                            <span class="dash-bar bar-ide" style="height: 36%;"></span>
+                            <span class="dash-bar bar-prompt" style="height: 24%;"></span>
+                        </div>
+                        <span class="activity-day">Mon</span>
+                    </div>
+                    <div class="dash-bar-group" title="Tue: 6 Conversions, 4 IDE, 3 Prompts">
+                        <div class="dash-bars-pair">
+                            <span class="dash-bar bar-crimson" style="height: 68%;"></span>
+                            <span class="dash-bar bar-ide" style="height: 46%;"></span>
+                            <span class="dash-bar bar-prompt" style="height: 34%;"></span>
+                        </div>
+                        <span class="activity-day">Tue</span>
+                    </div>
+                    <div class="dash-bar-group" title="Wed: 3 Conversions, 2 IDE, 1 Prompt">
+                        <div class="dash-bars-pair">
+                            <span class="dash-bar bar-crimson" style="height: 36%;"></span>
+                            <span class="dash-bar bar-ide" style="height: 24%;"></span>
+                            <span class="dash-bar bar-prompt" style="height: 16%;"></span>
+                        </div>
+                        <span class="activity-day">Wed</span>
+                    </div>
+                    <div class="dash-bar-group" title="Thu: 9 Conversions, 6 IDE, 5 Prompts">
+                        <div class="dash-bars-pair">
+                            <span class="dash-bar bar-crimson" style="height: 94%;"></span>
+                            <span class="dash-bar bar-ide" style="height: 68%;"></span>
+                            <span class="dash-bar bar-prompt" style="height: 54%;"></span>
+                        </div>
+                        <span class="activity-day">Thu</span>
+                    </div>
+                    <div class="dash-bar-group" title="Fri: 5 Conversions, 4 IDE, 2 Prompts">
+                        <div class="dash-bars-pair">
+                            <span class="dash-bar bar-crimson" style="height: 56%;"></span>
+                            <span class="dash-bar bar-ide" style="height: 46%;"></span>
+                            <span class="dash-bar bar-prompt" style="height: 26%;"></span>
+                        </div>
+                        <span class="activity-day">Fri</span>
+                    </div>
+                    <div class="dash-bar-group" title="Sat: 7 Conversions, 5 IDE, 4 Prompts">
+                        <div class="dash-bars-pair">
+                            <span class="dash-bar bar-crimson" style="height: 76%;"></span>
+                            <span class="dash-bar bar-ide" style="height: 56%;"></span>
+                            <span class="dash-bar bar-prompt" style="height: 44%;"></span>
+                        </div>
+                        <span class="activity-day">Sat</span>
+                    </div>
+                    <div class="dash-bar-group" title="Sun: 5 Conversions, 3 IDE, 3 Prompts">
+                        <div class="dash-bars-pair">
+                            <span class="dash-bar bar-crimson" style="height: 54%;"></span>
+                            <span class="dash-bar bar-ide" style="height: 36%;"></span>
+                            <span class="dash-bar bar-prompt" style="height: 34%;"></span>
+                        </div>
+                        <span class="activity-day">Sun</span>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Donut Chart + Performance Metrics -->
+            <div class="profile-card">
+                <div class="profile-card-head">
+                    <h2 class="profile-section-title">Execution &amp; Engine Health</h2>
+                    <span class="profile-card-tag">Sandbox + AST</span>
+                </div>
+                <div class="dash-donut-row">
+                    <div class="dash-donut-wrap">
+                        <svg class="dash-donut-svg" viewBox="0 0 120 120">
+                            <circle cx="60" cy="60" r="46" class="donut-track"/>
+                            <circle cx="60" cy="60" r="46" class="donut-fill" stroke-dasharray="257 289"/>
+                        </svg>
+                        <div class="dash-donut-center">
+                            <span class="dash-donut-val">89%</span>
+                            <span class="dash-donut-lbl">Success</span>
+                        </div>
+                    </div>
+                    <div class="dash-progress-list">
+                        <div class="dash-prog-item">
+                            <div class="dash-prog-head"><span>AST Conversion Accuracy</span><span>96%</span></div>
+                            <div class="dash-prog-track"><span class="dash-prog-fill fill-crimson" style="width: 96%;"></span></div>
+                        </div>
+                        <div class="dash-prog-item">
+                            <div class="dash-prog-head"><span>IDE Pass Rate (17 / 19)</span><span>89%</span></div>
+                            <div class="dash-prog-track"><span class="dash-prog-fill fill-green" style="width: 89%;"></span></div>
+                        </div>
+                        <div class="dash-prog-item">
+                            <div class="dash-prog-head"><span>Avg Sandbox Speed</span><span>0.02s</span></div>
+                            <div class="dash-prog-track"><span class="dash-prog-fill fill-blue" style="width: 84%;"></span></div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- Secondary Row: Language Bars & Recent Activity -->
+        <section class="dash-grid-2">
+            <div class="profile-card">
+                <div class="profile-card-head">
+                    <h2 class="profile-section-title">Language Distribution</h2>
+                    <span class="profile-card-tag">5 Languages</span>
+                </div>
+                <div class="dash-lang-bars">
+                    <div class="dash-prog-item">
+                        <div class="dash-prog-head"><span>Python</span><span>45%</span></div>
+                        <div class="dash-prog-track"><span class="dash-prog-fill fill-crimson" style="width: 45%;"></span></div>
+                    </div>
+                    <div class="dash-prog-item">
+                        <div class="dash-prog-head"><span>JavaScript</span><span>25%</span></div>
+                        <div class="dash-prog-track"><span class="dash-prog-fill fill-dark" style="width: 25%;"></span></div>
+                    </div>
+                    <div class="dash-prog-item">
+                        <div class="dash-prog-head"><span>C++</span><span>15%</span></div>
+                        <div class="dash-prog-track"><span class="dash-prog-fill fill-blue" style="width: 15%;"></span></div>
+                    </div>
+                    <div class="dash-prog-item">
+                        <div class="dash-prog-head"><span>Java</span><span>10%</span></div>
+                        <div class="dash-prog-track"><span class="dash-prog-fill fill-amber" style="width: 10%;"></span></div>
+                    </div>
+                    <div class="dash-prog-item">
+                        <div class="dash-prog-head"><span>C</span><span>5%</span></div>
+                        <div class="dash-prog-track"><span class="dash-prog-fill fill-muted" style="width: 5%;"></span></div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="profile-card">
+                <div class="profile-card-head">
+                    <h2 class="profile-section-title">Recent Activity</h2>
+                    <a href="history.html" class="text-link">View All →</a>
+                </div>
+                <div class="dash-recent-list">
+                    <div class="dash-recent-item">
+                        <span class="history-type-badge type-conversion">Conversion</span>
+                        <span class="dash-recent-title">Python → C++ • binary_search</span>
+                        <span class="history-time">10:42 AM</span>
+                    </div>
+                    <div class="dash-recent-item">
+                        <span class="history-type-badge type-ide">Virtual IDE</span>
+                        <span class="dash-recent-title">main.py • Success (0.02s)</span>
+                        <span class="history-time">10:15 AM</span>
+                    </div>
+                    <div class="dash-recent-item">
+                        <span class="history-type-badge type-prompt">Prompt</span>
+                        <span class="dash-recent-title">Python • Binary search function</span>
+                        <span class="history-time">Yesterday</span>
+                    </div>
+                    <div class="dash-recent-item">
+                        <span class="history-type-badge type-error">IDE Error</span>
+                        <span class="dash-recent-title">app.js • SyntaxError line 14</span>
+                        <span class="history-time">2 days ago</span>
+                    </div>
+                </div>
+            </div>
+        </section>
+    </main>
+
+    <div id="toast" class="toast hidden"></div>
+
+    <script src="ui.js"></script>
+    <script>
+        document.addEventListener('DOMContentLoaded', () => {
+            const savedUser = JSON.parse(localStorage.getItem('codemorph_user') || 'null');
+            if (savedUser) {
+                const n = document.getElementById('sidebar-name');
+                const e = document.getElementById('sidebar-email');
+                const a = document.getElementById('sidebar-avatar');
+                if (n && savedUser.name) n.textContent = savedUser.name;
+                if (e && savedUser.email) e.textContent = savedUser.email;
+                if (a && savedUser.initials) a.textContent = savedUser.initials;
+            }
+        });
+    </script>
+</body>
+</html>

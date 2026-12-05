@@ -16,19 +16,10 @@ document.addEventListener('DOMContentLoaded', () => {
     const ideClearBtn = document.getElementById('ide-clear-btn');
     const clearConsoleBtn = document.getElementById('clear-console-btn');
 
-    const navDashboard = document.getElementById('nav-dashboard');
-
     function showToast(message, type = 'info') {
         if (window.CodeMorphUI && window.CodeMorphUI.showToast) {
             window.CodeMorphUI.showToast(message, type);
         }
-    }
-
-    if (navDashboard) {
-        navDashboard.addEventListener('click', (e) => {
-            e.preventDefault();
-            showToast('Dashboard analytics coming soon with backend integration!', 'info');
-        });
     }
 
     // Load user info from localStorage if available
