@@ -2084,3 +2084,84 @@ body.auth-standalone {
         grid-template-columns: 1fr;
     }
 }
+@view-transition {
+    navigation: auto;
+}
+.sidebar {
+    view-transition-name: cm-sidebar;
+}
+.main-workspace,
+.profile-page-main {
+    view-transition-name: cm-main;
+}
+::view-transition-old(cm-sidebar),
+::view-transition-new(cm-sidebar) {
+    animation: none;
+}
+::view-transition-old(cm-main) {
+    animation: cmViewOut 0.22s cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+::view-transition-new(cm-main) {
+    animation: cmViewIn 0.25s cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+@keyframes cmViewOut {
+    from {
+        opacity: 1;
+        transform: translateY(0);
+    }
+    to {
+        opacity: 0;
+        transform: translateY(-4px);
+    }
+}
+@keyframes cmViewIn {
+    from {
+        opacity: 0;
+        transform: translateY(6px);
+    }
+    to {
+        opacity: 1;
+        transform: translateY(0);
+    }
+}
+.main-workspace,
+.profile-page-main,
+.auth-standalone-wrapper,
+.auth-form.active-form {
+    animation: cmViewIn 0.24s cubic-bezier(0.22, 1, 0.36, 1);
+}
+.cm-page-leaving .main-workspace,
+.cm-page-leaving .profile-page-main,
+.cm-page-leaving .auth-standalone-wrapper {
+    opacity: 0;
+    transform: translateY(-4px);
+    transition: opacity 0.16s ease, transform 0.16s ease;
+}
+body,
+.sidebar,
+.editor-card,
+.profile-card,
+.stat-card,
+.history-card,
+.conversion-toolbar,
+.auth-card {
+    transition: background-color 0.2s ease, border-color 0.2s ease, color 0.2s ease, transform 0.16s ease, box-shadow 0.16s ease;
+}
+.stat-card:hover,
+.history-card:hover {
+    transform: translateY(-2px);
+    border-color: var(--crimson-border);
+}
+.btn:active,
+.tool-btn:active,
+.nav-item:active {
+    transform: scale(0.98);
+}
+@media (prefers-reduced-motion: reduce) {
+    *,
+    *::before,
+    *::after {
+        animation-duration: 0.01ms !important;
+        transition-duration: 0.01ms !important;
+    }
+}

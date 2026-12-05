@@ -351,10 +351,29 @@
         window.addEventListener('scroll', hideMenu, true);
     }
 
+    function initSmoothPageNavigation() {
+        document.addEventListener('click', (e) => {
+            const link = e.target.closest('a[href]');
+            if (!link || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return;
+            const href = link.getAttribute('href');
+            if (!href || href.startsWith('#') || href.startsWith('http') || link.target === '_blank') return;
+
+            // On HTTP/Live Server, CSS @view-transition handles smooth morphing natively
+            if (window.location.protocol !== 'file:' && 'CSSViewTransitionRule' in window) return;
+
+            e.preventDefault();
+            document.documentElement.classList.add('cm-page-leaving');
+            setTimeout(() => {
+                window.location.href = href;
+            }, 150);
+        });
+    }
+
     document.addEventListener('DOMContentLoaded', () => {
         applyPreferences();
         protectLogoElements();
         initCustomContextMenu();
+        initSmoothPageNavigation();
     });
 
     window.CodeMorphUI = { showToast, applyTheme, applyPreferences };
