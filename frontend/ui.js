@@ -357,5 +357,22 @@
         initCustomContextMenu();
     });
 
-    window.CodeMorphUI = { showToast, applyTheme, applyPreferences };
+    const validators = {
+        isValidEmail(email) {
+            return /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(String(email || '').trim());
+        },
+        isValidName(name) {
+            return /^[A-Za-z][A-Za-z\s.'-]{1,49}$/.test(String(name || '').trim());
+        },
+        isValidBio(bio) {
+            const v = String(bio || '').trim();
+            return v.length >= 2 && v.length <= 120;
+        },
+        isStrongPassword(pwd) {
+            const v = String(pwd || '');
+            return v.length >= 8 && /[A-Za-z]/.test(v) && /[0-9]/.test(v);
+        }
+    };
+
+    window.CodeMorphUI = { showToast, applyTheme, applyPreferences, validators };
 })();

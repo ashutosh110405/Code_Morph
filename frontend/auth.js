@@ -144,6 +144,12 @@ document.addEventListener('DOMContentLoaded', () => {
     }
 
     // Form Submission Handlers
+    const v = (window.CodeMorphUI && window.CodeMorphUI.validators) || {
+        isValidEmail: (e) => /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(e),
+        isValidName: (n) => /^[A-Za-z][A-Za-z\s.'-]{1,49}$/.test(n),
+        isStrongPassword: (p) => p.length >= 8 && /[A-Za-z]/.test(p) && /[0-9]/.test(p)
+    };
+
     if (loginForm) {
         loginForm.addEventListener('submit', (e) => {
             e.preventDefault();
@@ -152,6 +158,16 @@ document.addEventListener('DOMContentLoaded', () => {
 
             if (!email || !password) {
                 showToast('Please fill in both email and password.', 'warning');
+                return;
+            }
+            if (!v.isValidEmail(email)) {
+                showToast('Please enter a valid email address with @ and domain.', 'error');
+                loginEmailInput.focus();
+                return;
+            }
+            if (password.length < 6) {
+                showToast('Password must be at least 6 characters.', 'error');
+                loginPasswordInput.focus();
                 return;
             }
 
@@ -190,9 +206,34 @@ document.addEventListener('DOMContentLoaded', () => {
             const email = signupEmailInput.value.trim();
             const password = signupPasswordInput.value;
             const confirmPassword = signupConfirmPasswordInput.value;
+            const termsChecked = document.getElementById('signup-terms')?.checked;
 
+            if (!name || !email || !password || !confirmPassword) {
+                showToast('All fields are compulsory.', 'warning');
+                return;
+            }
+            if (!v.isValidName(name)) {
+                showToast('Enter a valid Full Name (2–50 letters, no numbers).', 'error');
+                signupNameInput.focus();
+                return;
+            }
+            if (!v.isValidEmail(email)) {
+                showToast('Please enter a valid email address with @ and domain.', 'error');
+                signupEmailInput.focus();
+                return;
+            }
+            if (!v.isStrongPassword(password)) {
+                showToast('Password must be 8+ characters with letters and numbers.', 'error');
+                signupPasswordInput.focus();
+                return;
+            }
             if (password !== confirmPassword) {
                 showToast('Passwords do not match. Please verify.', 'error');
+                signupConfirmPasswordInput.focus();
+                return;
+            }
+            if (!termsChecked) {
+                showToast('Please accept the Terms of Service & Privacy Policy.', 'warning');
                 return;
             }
 

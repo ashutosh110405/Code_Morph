@@ -201,7 +201,7 @@
                     <div class="settings-col">
                         <div class="settings-field">
                             <label for="setting-name" class="settings-label">Full Name</label>
-                            <input type="text" id="setting-name" class="settings-input" placeholder="Your full name" required>
+                            <input type="text" id="setting-name" class="settings-input" placeholder="Your full name" minlength="2" maxlength="50" required>
                         </div>
                         <div class="settings-field">
                             <label for="setting-email" class="settings-label">Email Address</label>
@@ -209,7 +209,7 @@
                         </div>
                         <div class="settings-field">
                             <label for="setting-bio" class="settings-label">Role / Bio</label>
-                            <input type="text" id="setting-bio" class="settings-input" placeholder="e.g. Full-Stack Developer">
+                            <input type="text" id="setting-bio" class="settings-input" placeholder="e.g. Full-Stack Developer" minlength="2" maxlength="120" required>
                         </div>
                     </div>
 
@@ -323,9 +323,26 @@
                 e.preventDefault();
                 const name = settingName.value.trim();
                 const email = settingEmail.value.trim();
-                const bio = settingBio.value.trim() || 'Developer • CodeMorph Studio';
-                if (!name || !email) {
-                    showToast('Name and email are required.', 'warning');
+                const bio = settingBio.value.trim();
+                const v = window.CodeMorphUI && window.CodeMorphUI.validators;
+
+                if (!name || !email || !bio) {
+                    showToast('All profile fields (Name, Email, Bio) are compulsory.', 'warning');
+                    return;
+                }
+                if (v && !v.isValidName(name)) {
+                    showToast('Enter a valid Full Name (2–50 letters, no numbers).', 'error');
+                    settingName.focus();
+                    return;
+                }
+                if (v && !v.isValidEmail(email)) {
+                    showToast('Please enter a valid email address with @ and domain.', 'error');
+                    settingEmail.focus();
+                    return;
+                }
+                if (v && !v.isValidBio(bio)) {
+                    showToast('Role / Bio must be between 2 and 120 characters.', 'error');
+                    settingBio.focus();
                     return;
                 }
 
@@ -360,16 +377,6 @@
                 navigator.clipboard.writeText(emailText).then(() => {
                     showToast('Email copied to clipboard!', 'success');
                 });
-            });
-
-            document.getElementById('nav-dashboard').addEventListener('click', (e) => {
-                e.preventDefault();
-                showToast('Dashboard analytics coming soon with backend integration!', 'info');
-            });
-
-            document.getElementById('nav-history').addEventListener('click', (e) => {
-                e.preventDefault();
-                showToast('History management will sync with MySQL backend.', 'info');
             });
 
             document.getElementById('signout-link').addEventListener('click', () => {
