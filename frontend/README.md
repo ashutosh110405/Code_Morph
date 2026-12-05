@@ -1,27 +1,32 @@
-# 🎨 CodeMorph - Front End
+# CodeMorph — Frontend
 
-This folder contains all front-end assets and UI for **CodeMorph**, built with a clean, modern **Light Theme** aesthetic.
-
----
-
-## 📁 Pages & Structure
-
-- **`index.html`**: The main Code Converter dashboard preserving the classic sidebar layout with the side-by-side code conversion workspace (Source panel, Middle action controls, Target converted panel).
-- **`profile.html`**: Basic temporary profile page showing user overview, quick stats, account info, and quick navigation.
-- **`auth.html`**: Dedicated Authentication page containing the unified **Sign In** and **Create Account** forms, social login buttons, show/hide password toggles, live password strength meter, and password match validation.
-- **`style.css`**: Pure Light Theme SaaS design system shared across both pages, featuring clean typography (`Plus Jakarta Sans` & `Fira Code`), card shadows, form inputs, and responsive breakpoints.
-- **`script.js`**: JavaScript engine powering the code converter, live line numbering, sample code loader, language swapping, clipboard copy, and file download.
-- **`auth.js`**: JavaScript logic for tab switching, password visibility, real-time strength meter, input validation, and session persistence (`localStorage`).
+Front-end UI for **CodeMorph**, featuring a shared **White & Crimson** Light theme and **Dark Mode** (`[data-theme="dark"]`) across all pages.
 
 ---
 
-## 🌐 How to Run
+## Pages
 
-1. **Directly in Browser**:
+- **`index.html`** — Code Converter Studio with dual-pane editors, line numbers, language swap, sample loader, paste, copy, and download.
+- **`ide.html`** — Virtual IDE with split editor and console output panes.
+- **`prompt.html`** — AI-style Prompt to Code composer UI.
+- **`dashboard.html`** — Analytics Dashboard with KPI cards, grouped 7-day bar chart, SVG donut chart, language distribution bars, and recent activity.
+- **`history.html`** — Searchable and filterable History log (`All`, `Conversions`, `Virtual IDE`, `Prompt to Code`, `Files`).
+- **`profile.html`** — Centered Profile & Settings page with Light/Dark theme toggle, font size preference, and editable user details.
+- **`auth.html`** — Standalone Sign In / Create Account page with password toggle and strength meter.
 
-   - Double-click or open `frontend/index.html` to access the code converter.
-   - Click **"Sign In / Sign Up"** in the sidebar or top bar to navigate to `frontend/auth.html`.
-   - On the authentication page, click **"Back to Converter"** or **"Converter"** in the sidebar to return to the converter.
-2. **Via VS Code Live Server**:
+---
 
-   - Right-click `frontend/index.html` $\rightarrow$ **"Open with Live Server"**.
+## Assets & Scripts
+
+- **`style.css`** — Shared responsive stylesheet supporting Light & Dark themes, custom crimson scrollbars, and all page layouts.
+- **`ui.js`** — Instant theme initialization, toast notifications, logo protection, and custom context menu.
+- **`script.js`** — Converter interactions, sample code, stats, clipboard copy, and file download.
+- **`ide.js`** — Virtual IDE execution simulation, console clearing, and editor stats.
+- **`auth.js`** — Auth tab switching, password strength validation, and `localStorage` session persistence.
+- **`logo.svg`** — Vector CodeMorph logo mark.
+
+---
+
+## How to Run
+
+- Open `frontend/index.html` in a browser, or launch it with **VS Code Live Server**.
