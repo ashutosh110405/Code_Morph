@@ -144,30 +144,50 @@ document.addEventListener('DOMContentLoaded', () => {
     }
 
     // Form Submission Handlers
-    const v = (window.CodeMorphUI && window.CodeMorphUI.validators) || {
+    const ui = window.CodeMorphUI || {};
+    const v = ui.validators || {
         isValidEmail: (e) => /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(e),
         isValidName: (n) => /^[A-Za-z][A-Za-z\s.'-]{1,49}$/.test(n),
-        isStrongPassword: (p) => p.length >= 8 && /[A-Za-z]/.test(p) && /[0-9]/.test(p)
+        isStrongPassword: (p) => p.length >= 8 && /[A-Za-z]/.test(p) && /[0-9]/.test(p),
+        showFieldError: () => {},
+        clearFieldError: () => {}
     };
+
+    const signupTermsInput = document.getElementById('signup-terms');
+    [loginEmailInput, loginPasswordInput, signupNameInput, signupEmailInput, signupPasswordInput, signupConfirmPasswordInput, signupTermsInput]
+        .filter(Boolean)
+        .forEach((el) => {
+            el.addEventListener(el.type === 'checkbox' ? 'change' : 'input', () => v.clearFieldError(el));
+        });
 
     if (loginForm) {
         loginForm.addEventListener('submit', (e) => {
             e.preventDefault();
             const email = loginEmailInput.value.trim();
             const password = loginPasswordInput.value.trim();
+            v.clearFieldError(loginEmailInput);
+            v.clearFieldError(loginPasswordInput);
 
-            if (!email || !password) {
-                showToast('Please fill in both email and password.', 'warning');
-                return;
+            let firstInvalid = null;
+            if (!email) {
+                v.showFieldError(loginEmailInput, 'Email address is compulsory.');
+                firstInvalid = firstInvalid || loginEmailInput;
+            } else if (!v.isValidEmail(email)) {
+                v.showFieldError(loginEmailInput, 'Enter a valid email with @ and domain.');
+                firstInvalid = firstInvalid || loginEmailInput;
             }
-            if (!v.isValidEmail(email)) {
-                showToast('Please enter a valid email address with @ and domain.', 'error');
-                loginEmailInput.focus();
-                return;
+
+            if (!password) {
+                v.showFieldError(loginPasswordInput, 'Password is compulsory.');
+                firstInvalid = firstInvalid || loginPasswordInput;
+            } else if (password.length < 6) {
+                v.showFieldError(loginPasswordInput, 'Password must be at least 6 characters.');
+                firstInvalid = firstInvalid || loginPasswordInput;
             }
-            if (password.length < 6) {
-                showToast('Password must be at least 6 characters.', 'error');
-                loginPasswordInput.focus();
+
+            if (firstInvalid) {
+                firstInvalid.focus();
+                showToast('Please fix the highlighted required fields.', 'error');
                 return;
             }
 
@@ -206,34 +226,52 @@ document.addEventListener('DOMContentLoaded', () => {
             const email = signupEmailInput.value.trim();
             const password = signupPasswordInput.value;
             const confirmPassword = signupConfirmPasswordInput.value;
-            const termsChecked = document.getElementById('signup-terms')?.checked;
+            const termsChecked = signupTermsInput && signupTermsInput.checked;
 
-            if (!name || !email || !password || !confirmPassword) {
-                showToast('All fields are compulsory.', 'warning');
-                return;
+            [signupNameInput, signupEmailInput, signupPasswordInput, signupConfirmPasswordInput, signupTermsInput]
+                .forEach((el) => v.clearFieldError(el));
+
+            let firstInvalid = null;
+            if (!name) {
+                v.showFieldError(signupNameInput, 'Full name is compulsory.');
+                firstInvalid = firstInvalid || signupNameInput;
+            } else if (!v.isValidName(name)) {
+                v.showFieldError(signupNameInput, 'Use 2–50 letters only (no numbers).');
+                firstInvalid = firstInvalid || signupNameInput;
             }
-            if (!v.isValidName(name)) {
-                showToast('Enter a valid Full Name (2–50 letters, no numbers).', 'error');
-                signupNameInput.focus();
-                return;
+
+            if (!email) {
+                v.showFieldError(signupEmailInput, 'Email address is compulsory.');
+                firstInvalid = firstInvalid || signupEmailInput;
+            } else if (!v.isValidEmail(email)) {
+                v.showFieldError(signupEmailInput, 'Enter a valid email with @ and domain.');
+                firstInvalid = firstInvalid || signupEmailInput;
             }
-            if (!v.isValidEmail(email)) {
-                showToast('Please enter a valid email address with @ and domain.', 'error');
-                signupEmailInput.focus();
-                return;
+
+            if (!password) {
+                v.showFieldError(signupPasswordInput, 'Password is compulsory.');
+                firstInvalid = firstInvalid || signupPasswordInput;
+            } else if (!v.isStrongPassword(password)) {
+                v.showFieldError(signupPasswordInput, 'Use 8+ characters with letters and numbers.');
+                firstInvalid = firstInvalid || signupPasswordInput;
             }
-            if (!v.isStrongPassword(password)) {
-                showToast('Password must be 8+ characters with letters and numbers.', 'error');
-                signupPasswordInput.focus();
-                return;
+
+            if (!confirmPassword) {
+                v.showFieldError(signupConfirmPasswordInput, 'Please confirm your password.');
+                firstInvalid = firstInvalid || signupConfirmPasswordInput;
+            } else if (password !== confirmPassword) {
+                v.showFieldError(signupConfirmPasswordInput, 'Passwords do not match.');
+                firstInvalid = firstInvalid || signupConfirmPasswordInput;
             }
-            if (password !== confirmPassword) {
-                showToast('Passwords do not match. Please verify.', 'error');
-                signupConfirmPasswordInput.focus();
-                return;
-            }
+
             if (!termsChecked) {
-                showToast('Please accept the Terms of Service & Privacy Policy.', 'warning');
+                v.showFieldError(signupTermsInput, 'You must accept the Terms & Privacy Policy.');
+                firstInvalid = firstInvalid || signupTermsInput;
+            }
+
+            if (firstInvalid) {
+                firstInvalid.focus();
+                showToast('Please fix all required fields before creating an account.', 'error');
                 return;
             }
 
