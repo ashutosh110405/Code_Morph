@@ -1,0 +1,209 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Admin Console - CodeMorph</title>
+    <link rel="icon" type="image/svg+xml" href="logo.svg">
+    <script>if (localStorage.getItem('codemorph_theme') === 'dark') document.documentElement.setAttribute('data-theme', 'dark');</script>
+    <link rel="stylesheet" href="style.css">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Fira+Code:wght@400;500;600&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+</head>
+<body>
+
+    <aside class="sidebar">
+        <div class="sidebar-header">
+            <a href="index.html" class="brand-link">
+                <div class="brand-mark">
+                    <img src="logo.svg" alt="CodeMorph Logo" class="logo-img" draggable="false">
+                </div>
+                <span class="brand-text">Code<span>Morph</span></span>
+            </a>
+            <span class="tagline">Convert • Debug • Create</span>
+        </div>
+
+        <nav class="sidebar-nav">
+            <a href="index.html" class="nav-item">
+                <svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="16 18 22 12 16 6"/><polyline points="8 6 2 12 8 18"/></svg>
+                <span>Converter</span>
+            </a>
+            <a href="ide.html" class="nav-item">
+                <svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="2" y="3" width="20" height="14" rx="2"/><line x1="8" y1="21" x2="16" y2="21"/><line x1="12" y1="17" x2="12" y2="21"/></svg>
+                <span>Virtual IDE</span>
+            </a>
+            <a href="prompt.html" class="nav-item">
+                <svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"/></svg>
+                <span>Prompt to Code</span>
+            </a>
+            <a href="dashboard.html" class="nav-item" id="nav-dashboard">
+                <svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="7" height="7"/><rect x="14" y="3" width="7" height="7"/><rect x="14" y="14" width="7" height="7"/><rect x="3" y="14" width="7" height="7"/></svg>
+                <span>Dashboard</span>
+            </a>
+            <a href="history.html" class="nav-item" id="nav-history">
+                <svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg>
+                <span>History</span>
+            </a>
+            <a href="profile.html" class="nav-item">
+                <svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg>
+                <span>Profile</span>
+            </a>
+            <a href="admin.html" class="nav-item active" id="nav-admin">
+                <svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg>
+                <span>Admin</span>
+            </a>
+        </nav>
+
+        <div class="sidebar-footer">
+            <a href="profile.html" class="user-profile-card" title="View Profile">
+                <div class="avatar" id="sidebar-avatar">AU</div>
+                <div class="user-details">
+                    <span class="user-name" id="sidebar-name">Ashutosh Uttekar</span>
+                    <span class="user-email" id="sidebar-email">ashutosh110405@gmail.com</span>
+                </div>
+            </a>
+            <a href="auth.html" class="sidebar-auth-link" id="auth-action-link">Sign In / Switch Account</a>
+        </div>
+    </aside>
+
+    <main class="main-workspace admin-workspace">
+        <div class="studio-header">
+            <div class="studio-title-group">
+                <div class="title-row">
+                    <h1 class="studio-title">Admin Console</h1>
+                    <span class="engine-badge">
+                        <span class="engine-dot"></span>
+                        Role: Admin
+                    </span>
+                </div>
+            </div>
+
+            <div class="studio-quick-actions">
+                <button type="button" id="admin-schema-btn" class="btn btn-outline">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><ellipse cx="12" cy="5" rx="9" ry="3"/><path d="M21 12c0 1.66-4 3-9 3s-9-1.34-9-3"/><path d="M3 5v14c0 1.66 4 3 9 3s9-1.34 9-3V5"/></svg>
+                    <span>Manage Tables</span>
+                </button>
+                <button type="button" id="admin-export-csv-btn" class="btn btn-outline">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
+                    <span>Export CSV</span>
+                </button>
+                <button type="button" id="admin-add-row-btn" class="btn btn-primary">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>
+                    <span>Add Record</span>
+                </button>
+            </div>
+        </div>
+
+        <!-- Admin KPI Overview -->
+        <section class="dash-kpi-grid" id="admin-kpi-grid"></section>
+
+        <!-- Database Tables Switcher -->
+        <div class="conversion-toolbar admin-table-bar">
+            <div class="history-tabs" id="admin-table-tabs" role="tablist" aria-label="Database Tables"></div>
+            <button type="button" id="admin-reset-btn" class="tool-btn" title="Reset Demo Data">Reset Data</button>
+        </div>
+
+        <!-- Search, Filter, Sort & Bulk Actions -->
+        <div class="conversion-toolbar admin-controls-bar">
+            <div class="admin-controls-left">
+                <input type="text" id="admin-search" class="settings-input admin-search" placeholder="Search current table...">
+                <select id="admin-filter-col" class="custom-select" aria-label="Filter Column"></select>
+                <select id="admin-filter-val" class="custom-select" aria-label="Filter Value"></select>
+                <select id="admin-sort-select" class="custom-select" aria-label="Sort By"></select>
+            </div>
+            <div class="admin-bulk-actions" id="admin-bulk-bar">
+                <span class="admin-selected-count" id="admin-selected-count">0 selected</span>
+                <button type="button" id="bulk-role-admin-btn" class="tool-btn hidden">Set Admin</button>
+                <button type="button" id="bulk-role-user-btn" class="tool-btn hidden">Set User</button>
+                <button type="button" id="bulk-delete-btn" class="tool-btn admin-btn-danger" disabled>Delete Selected</button>
+            </div>
+        </div>
+
+        <!-- Interactive Data Table -->
+        <section class="editor-card admin-table-card">
+            <div class="editor-header">
+                <div class="header-left">
+                    <div class="file-tab">
+                        <span class="file-dot dot-source"></span>
+                        <span class="file-name" id="admin-active-table-name">USERS</span>
+                    </div>
+                    <span class="panel-role-tag" id="admin-row-count-tag">0 rows</span>
+                </div>
+                <div class="header-right">
+                    <span class="encoding-label" id="admin-schema-summary">Click any column header to sort</span>
+                </div>
+            </div>
+
+            <div class="admin-table-scroll">
+                <table class="admin-table" id="admin-data-table">
+                    <thead id="admin-table-head"></thead>
+                    <tbody id="admin-table-body"></tbody>
+                </table>
+            </div>
+        </section>
+    </main>
+
+    <!-- Record Add / Edit Modal -->
+    <div id="admin-record-modal" class="admin-modal hidden" role="dialog" aria-modal="true">
+        <div class="admin-modal-card">
+            <div class="admin-modal-head">
+                <h2 class="profile-section-title" id="record-modal-title">Add Record</h2>
+                <button type="button" class="toast-close-btn" id="close-record-modal">&times;</button>
+            </div>
+            <form id="admin-record-form" class="admin-modal-form" novalidate></form>
+        </div>
+    </div>
+
+    <!-- Schema & Table Manager Modal (Add / Alter / Delete Tables & Columns) -->
+    <div id="admin-schema-modal" class="admin-modal hidden" role="dialog" aria-modal="true">
+        <div class="admin-modal-card admin-modal-wide">
+            <div class="admin-modal-head">
+                <h2 class="profile-section-title">Manage Tables &amp; Schema</h2>
+                <button type="button" class="toast-close-btn" id="close-schema-modal">&times;</button>
+            </div>
+
+            <div class="admin-schema-sections">
+                <!-- Alter Current Table Columns -->
+                <div class="admin-schema-box">
+                    <h3 class="admin-subhead">Alter Table: <span id="alter-table-label">USERS</span></h3>
+                    <div id="alter-columns-list" class="admin-cols-list"></div>
+                    <form id="add-column-form" class="admin-inline-form" novalidate>
+                        <input type="text" id="new-col-name" class="settings-input" placeholder="New column name (e.g. notes)" required>
+                        <select id="new-col-type" class="custom-select">
+                            <option value="text">VARCHAR / TEXT</option>
+                            <option value="number">INT / NUMBER</option>
+                            <option value="email">EMAIL</option>
+                            <option value="select">ENUM / STATUS</option>
+                        </select>
+                        <button type="submit" class="btn btn-primary">Add Column</button>
+                    </form>
+                </div>
+
+                <!-- Create New Table or Drop Custom Table -->
+                <div class="admin-schema-box">
+                    <h3 class="admin-subhead">Create New Table</h3>
+                    <form id="create-table-form" class="admin-inline-form" novalidate>
+                        <input type="text" id="new-table-name" class="settings-input" placeholder="Table name (e.g. API_LOGS)" required>
+                        <input type="text" id="new-table-cols" class="settings-input" placeholder="Columns comma-separated (e.g. endpoint, status)" required>
+                        <button type="submit" class="btn btn-primary">Create Table</button>
+                    </form>
+
+                    <div class="admin-table-drop-row">
+                        <span class="settings-label">Drop Custom Table</span>
+                        <div class="admin-inline-form">
+                            <select id="drop-table-select" class="custom-select"></select>
+                            <button type="button" id="drop-table-btn" class="btn btn-outline">Drop Table</button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div id="toast" class="toast hidden"></div>
+
+    <script src="ui.js"></script>
+    <script src="admin.js"></script>
+</body>
+</html>
