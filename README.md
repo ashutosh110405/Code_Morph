@@ -8,15 +8,15 @@ CodeMorph is an intelligent developer workspace that brings **code conversion, v
 
 ## Core Modules
 
-| Module | Page | Description |
-| :--- | :--- | :--- |
-| **Code Converter** | `frontend/index.html` | Side-by-side code translation across Python, C, C++, Java, and JavaScript. |
-| **Virtual IDE** | `frontend/ide.html` | Split code editor and console output pane for writing, running, and inspecting code. |
-| **Prompt to Code** | `frontend/prompt.html` | Clean AI-style prompt composer UI for generating code from natural language. |
-| **Dashboard** | `frontend/dashboard.html` | Visual analytics with KPI cards, grouped weekly bar chart, donut chart, and language breakdown. |
-| **History** | `frontend/history.html` | Filterable and searchable activity log across conversions, IDE runs/errors, prompts, and files. |
-| **Profile & Settings** | `frontend/profile.html` | User identity, activity insights, Light/Dark theme switcher, and editor preferences. |
-| **Authentication** | `frontend/auth.html` | Sign In and Create Account flows with password visibility toggle and strength meter. |
+| Module                       | Page                        | Description                                                                                     |
+| :--------------------------- | :-------------------------- | :---------------------------------------------------------------------------------------------- |
+| **Code Converter**     | `frontend/index.html`     | Side-by-side code translation across Python, C, C++, Java, and JavaScript.                      |
+| **Virtual IDE**        | `frontend/ide.html`       | Split code editor and console output pane for writing, running, and inspecting code.            |
+| **Prompt to Code**     | `frontend/prompt.html`    | Clean AI-style prompt composer UI for generating code from natural language.                    |
+| **Dashboard**          | `frontend/dashboard.html` | Visual analytics with KPI cards, grouped weekly bar chart, donut chart, and language breakdown. |
+| **History**            | `frontend/history.html`   | Filterable and searchable activity log across conversions, IDE runs/errors, prompts, and files. |
+| **Profile & Settings** | `frontend/profile.html`   | User identity, activity insights, Light/Dark theme switcher, and editor preferences.            |
+| **Authentication**     | `frontend/auth.html`      | Sign In and Create Account flows with password visibility toggle and strength meter.            |
 
 ---
 
@@ -44,6 +44,8 @@ Code_Morph/
 ├── backend/                    # Planned backend API & database (pending)
 └── README.md
 ```
+
+-
 
 ---
 
