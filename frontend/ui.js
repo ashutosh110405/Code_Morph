@@ -390,6 +390,26 @@
         isStrongPassword(pwd) {
             const v = String(pwd || '');
             return v.length >= 8 && /[A-Za-z]/.test(v) && /[0-9]/.test(v);
+        },
+        showFieldError(input, message) {
+            if (!input) return;
+            input.classList.add('is-invalid');
+            const group = input.closest('.form-group, .settings-field, .form-row-checkbox') || input.parentElement;
+            if (!group) return;
+            let err = group.querySelector('.field-error');
+            if (!err) {
+                err = document.createElement('span');
+                err.className = 'field-error';
+                group.appendChild(err);
+            }
+            err.textContent = message;
+        },
+        clearFieldError(input) {
+            if (!input) return;
+            input.classList.remove('is-invalid');
+            const group = input.closest('.form-group, .settings-field, .form-row-checkbox') || input.parentElement;
+            const err = group && group.querySelector('.field-error');
+            if (err) err.remove();
         }
     };
 

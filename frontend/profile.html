@@ -110,7 +110,6 @@
                     </div>
 
                     <div class="profile-badges">
-                        <span class="profile-badge badge-primary">Developer Free Tier</span>
                         <span class="profile-badge badge-success">Verified Account</span>
                     </div>
                 </div>
@@ -196,7 +195,7 @@
                     <span class="profile-card-tag">Saved Locally</span>
                 </div>
 
-                <form id="profile-settings-form" class="settings-grid">
+                <form id="profile-settings-form" class="settings-grid" novalidate>
                     <!-- Left Column: Edit User Details -->
                     <div class="settings-col">
                         <div class="settings-field">
@@ -319,32 +318,49 @@
             settingFontSize.value = savedPrefs.fontSize || '13.5px';
 
             // Save Profile & Settings
+            function validateProfileField(el) {
+                const v = window.CodeMorphUI && window.CodeMorphUI.validators;
+                if (!v) return true;
+                const val = el.value.trim();
+                v.clearFieldError(el);
+                if (!val) {
+                    v.showFieldError(el, 'This field cannot be blank.');
+                    return false;
+                }
+                if (el === settingName && !v.isValidName(val)) {
+                    v.showFieldError(el, 'Use 2–50 letters only (no numbers).');
+                    return false;
+                }
+                if (el === settingEmail && !v.isValidEmail(val)) {
+                    v.showFieldError(el, 'Enter a valid email with @ and domain.');
+                    return false;
+                }
+                if (el === settingBio && !v.isValidBio(val)) {
+                    v.showFieldError(el, 'Role / Bio must be 2–120 characters.');
+                    return false;
+                }
+                return true;
+            }
+
+            [settingName, settingEmail, settingBio].forEach(el => {
+                el.addEventListener('input', () => validateProfileField(el));
+                el.addEventListener('blur', () => validateProfileField(el));
+            });
+
             document.getElementById('profile-settings-form').addEventListener('submit', (e) => {
                 e.preventDefault();
+                const fields = [settingName, settingEmail, settingBio];
+                const firstInvalid = fields.find(el => !validateProfileField(el));
+
+                if (firstInvalid || !settingFontSize.value) {
+                    if (firstInvalid) firstInvalid.focus();
+                    showToast('No blank fields allowed — please fill all required fields.', 'error');
+                    return;
+                }
+
                 const name = settingName.value.trim();
                 const email = settingEmail.value.trim();
                 const bio = settingBio.value.trim();
-                const v = window.CodeMorphUI && window.CodeMorphUI.validators;
-
-                if (!name || !email || !bio) {
-                    showToast('All profile fields (Name, Email, Bio) are compulsory.', 'warning');
-                    return;
-                }
-                if (v && !v.isValidName(name)) {
-                    showToast('Enter a valid Full Name (2–50 letters, no numbers).', 'error');
-                    settingName.focus();
-                    return;
-                }
-                if (v && !v.isValidEmail(email)) {
-                    showToast('Please enter a valid email address with @ and domain.', 'error');
-                    settingEmail.focus();
-                    return;
-                }
-                if (v && !v.isValidBio(bio)) {
-                    showToast('Role / Bio must be between 2 and 120 characters.', 'error');
-                    settingBio.focus();
-                    return;
-                }
 
                 const parts = name.split(/\s+/);
                 const initials = parts.length > 1
