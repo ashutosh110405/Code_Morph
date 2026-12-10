@@ -1,0 +1,66 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Terms of Service &amp; Privacy Policy - CodeMorph</title>
+    <link rel="icon" type="image/svg+xml" href="logo.svg">
+    <script>if (localStorage.getItem('codemorph_theme') === 'dark') document.documentElement.setAttribute('data-theme', 'dark');</script>
+    <link rel="stylesheet" href="style.css">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+</head>
+<body class="auth-standalone">
+
+    <div class="legal-wrapper">
+        <a href="auth.html" class="auth-back-link" title="Return to Sign Up">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="19" y1="12" x2="5" y2="12"/><polyline points="12 19 5 12 12 5"/></svg>
+            <span>Back to Sign In / Create Account</span>
+        </a>
+
+        <div class="legal-card">
+            <div class="legal-header">
+                <div class="auth-badge-icon">
+                    <img src="logo.svg" alt="CodeMorph Logo" class="logo-img" draggable="false">
+                </div>
+                <h1 class="auth-title">Terms of Service &amp; Privacy Policy</h1>
+                <p class="auth-subtitle">Effective Date: December 2026 • CodeMorph Studio</p>
+                <div class="legal-jump-row">
+                    <a href="#terms" class="history-tab active">Terms of Service</a>
+                    <a href="#privacy" class="history-tab">Privacy Policy</a>
+                </div>
+            </div>
+
+            <section id="terms" class="legal-section">
+                <h2 class="legal-heading">1. Terms of Service</h2>
+                <p class="legal-text">By creating an account or using CodeMorph (Converter, Virtual IDE, Prompt to Code, Dashboard, History, and Profile), you agree to use the platform responsibly for lawful software development and learning.</p>
+                <ul class="legal-list">
+                    <li><strong>Account Responsibility:</strong> You are responsible for keeping your login credentials accurate and secure.</li>
+                    <li><strong>Acceptable Use:</strong> Do not submit malicious payloads, abuse execution sandboxes, or attempt unauthorized access to admin or system resources.</li>
+                    <li><strong>Code Ownership:</strong> You retain full ownership of any source code, prompts, and files you write, convert, or upload in CodeMorph.</li>
+                    <li><strong>Service Availability:</strong> Features such as AST conversion, sandbox execution, and AI prompt generation are provided on an as-is basis during active development.</li>
+                </ul>
+            </section>
+
+            <section id="privacy" class="legal-section">
+                <h2 class="legal-heading">2. Privacy Policy</h2>
+                <p class="legal-text">CodeMorph respects your privacy and minimizes data collection across the workspace.</p>
+                <ul class="legal-list">
+                    <li><strong>Information We Store:</strong> Account details you enter (name, email, bio, theme, and editor preferences) are currently stored locally in your browser via <code>localStorage</code>.</li>
+                    <li><strong>Code &amp; Activity History:</strong> Conversions, IDE runs, prompts, and uploaded file metadata are used strictly to power your workspace history and dashboard analytics.</li>
+                    <li><strong>No Third-Party Selling:</strong> We never sell or share your personal details or source code with third-party advertisers.</li>
+                    <li><strong>Your Control:</strong> You can edit your profile details anytime on the Profile page, clear your activity on the History page, or sign out to clear active session data.</li>
+                </ul>
+            </section>
+
+            <div class="legal-footer">
+                <a href="auth.html" class="btn btn-primary">Back to Create Account</a>
+            </div>
+        </div>
+    </div>
+
+    <div id="toast" class="toast hidden"></div>
+    <script src="ui.js"></script>
+</body>
+</html>
