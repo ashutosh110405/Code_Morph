@@ -9,8 +9,8 @@ document.addEventListener('DOMContentLoaded', () => {
 
     const v = (window.CodeMorphUI && window.CodeMorphUI.validators) || {
         isValidEmail: (e) => /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(String(e || '').trim()),
-        showFieldError: () => {},
-        clearFieldError: () => {}
+        showFieldError: () => { },
+        clearFieldError: () => { }
     };
 
     const savedUser = JSON.parse(localStorage.getItem('codemorph_user') || 'null');
@@ -128,7 +128,7 @@ document.addEventListener('DOMContentLoaded', () => {
         try {
             const raw = localStorage.getItem(STORAGE_KEY);
             if (raw) return JSON.parse(raw);
-        } catch (_) {}
+        } catch (_) { }
         return defaultDB();
     }
 
@@ -331,9 +331,9 @@ document.addEventListener('DOMContentLoaded', () => {
             <tr>
                 <th class="admin-check-col"><input type="checkbox" id="admin-select-all" ${allVisibleSelected ? 'checked' : ''} aria-label="Select all rows"></th>
                 ${tbl.columns.map(c => {
-                    const arrow = sortKey === c.key ? (sortDir === 'asc' ? ' ▲' : ' ▼') : '';
-                    return `<th class="admin-sortable-th" data-sort="${esc(c.key)}">${esc(c.label)}${arrow}</th>`;
-                }).join('')}
+            const arrow = sortKey === c.key ? (sortDir === 'asc' ? ' ▲' : ' ▼') : '';
+            return `<th class="admin-sortable-th" data-sort="${esc(c.key)}">${esc(c.label)}${arrow}</th>`;
+        }).join('')}
                 <th class="admin-actions-col">Actions</th>
             </tr>
         `;
@@ -430,7 +430,7 @@ document.addEventListener('DOMContentLoaded', () => {
     });
 
     // Row Actions (Checkbox, Role Toggle, Edit, Delete)
-    tableBody.addEventListener('click', (e) => {
+    tableBody.addEventListener('click', async (e) => {
         const cb = e.target.closest('.admin-row-check');
         if (cb) {
             const id = Number(cb.dataset.id);
@@ -448,13 +448,31 @@ document.addEventListener('DOMContentLoaded', () => {
         if (!row) return;
 
         if (btn.classList.contains('admin-role-toggle')) {
-            row.role = row.role === 'admin' ? 'user' : 'admin';
+            const nextRole = row.role === 'admin' ? 'user' : 'admin';
+            const ok = window.CodeMorphUI && window.CodeMorphUI.confirmAction
+                ? await window.CodeMorphUI.confirmAction({
+                    title: 'Change User Role',
+                    message: `Change ${row.username}'s role from "${row.role}" to "${nextRole}"?`,
+                    confirmText: 'Change Role',
+                    danger: false
+                })
+                : true;
+            if (!ok) return;
+            row.role = nextRole;
             saveDB();
             refreshAll();
             showToast(`${row.username} role changed to ${row.role}.`, 'success');
         } else if (btn.classList.contains('admin-edit-btn')) {
             openRecordModal(row);
         } else if (btn.classList.contains('admin-del-btn')) {
+            const ok = window.CodeMorphUI && window.CodeMorphUI.confirmAction
+                ? await window.CodeMorphUI.confirmAction({
+                    title: 'Delete Record',
+                    message: `Delete record #${id} from ${activeTable}?`,
+                    confirmText: 'Delete'
+                })
+                : true;
+            if (!ok) return;
             tbl.rows = tbl.rows.filter(r => r.id !== id);
             selectedIds.delete(id);
             saveDB();
@@ -464,8 +482,16 @@ document.addEventListener('DOMContentLoaded', () => {
     });
 
     // Bulk Actions
-    bulkDeleteBtn.addEventListener('click', () => {
+    bulkDeleteBtn.addEventListener('click', async () => {
         if (selectedIds.size === 0) return;
+        const ok = window.CodeMorphUI && window.CodeMorphUI.confirmAction
+            ? await window.CodeMorphUI.confirmAction({
+                title: 'Delete Selected Records',
+                message: `Delete ${selectedIds.size} selected record(s) from ${activeTable}?`,
+                confirmText: 'Delete Selected'
+            })
+            : true;
+        if (!ok) return;
         const tbl = db[activeTable];
         const count = selectedIds.size;
         tbl.rows = tbl.rows.filter(r => !selectedIds.has(r.id));
@@ -602,10 +628,18 @@ document.addEventListener('DOMContentLoaded', () => {
     });
     document.getElementById('close-schema-modal').addEventListener('click', () => schemaModal.classList.add('hidden'));
 
-    document.getElementById('alter-columns-list').addEventListener('click', (e) => {
+    document.getElementById('alter-columns-list').addEventListener('click', async (e) => {
         const btn = e.target.closest('.admin-col-drop');
         if (!btn) return;
         const colKey = btn.dataset.col;
+        const ok = window.CodeMorphUI && window.CodeMorphUI.confirmAction
+            ? await window.CodeMorphUI.confirmAction({
+                title: 'Drop Column',
+                message: `Drop column "${colKey}" and its values from ${activeTable}?`,
+                confirmText: 'Drop Column'
+            })
+            : true;
+        if (!ok) return;
         const tbl = db[activeTable];
         tbl.columns = tbl.columns.filter(c => c.key !== colKey);
         tbl.rows.forEach(r => delete r[colKey]);
@@ -676,9 +710,17 @@ document.addEventListener('DOMContentLoaded', () => {
         showToast(`Created table "${tName}".`, 'success');
     });
 
-    document.getElementById('drop-table-btn').addEventListener('click', () => {
+    document.getElementById('drop-table-btn').addEventListener('click', async () => {
         const target = document.getElementById('drop-table-select').value;
         if (!target || !db[target] || db[target].core) return;
+        const ok = window.CodeMorphUI && window.CodeMorphUI.confirmAction
+            ? await window.CodeMorphUI.confirmAction({
+                title: 'Drop Custom Table',
+                message: `Permanently delete custom table "${target}" and all its rows?`,
+                confirmText: 'Drop Table'
+            })
+            : true;
+        if (!ok) return;
         delete db[target];
         if (activeTable === target) {
             activeTable = Object.keys(db)[0];
@@ -705,7 +747,15 @@ document.addEventListener('DOMContentLoaded', () => {
         showToast(`Exported ${rows.length} rows from ${activeTable} to CSV.`, 'success');
     });
 
-    document.getElementById('admin-reset-btn').addEventListener('click', () => {
+    document.getElementById('admin-reset-btn').addEventListener('click', async () => {
+        const ok = window.CodeMorphUI && window.CodeMorphUI.confirmAction
+            ? await window.CodeMorphUI.confirmAction({
+                title: 'Reset Admin Data',
+                message: 'Restore all default tables and demo records? Any custom changes will be lost.',
+                confirmText: 'Reset Data'
+            })
+            : true;
+        if (!ok) return;
         db = defaultDB();
         activeTable = 'USERS';
         sortKey = 'id';
