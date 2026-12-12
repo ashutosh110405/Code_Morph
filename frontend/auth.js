@@ -1,6 +1,7 @@
-
 document.addEventListener('DOMContentLoaded', () => {
-    // Auth Tabs & Forms
+    const ACCOUNTS_KEY = 'codemorph_accounts';
+    const USER_KEY = 'codemorph_user';
+
     const tabLoginBtn = document.getElementById('tab-login-btn');
     const tabSignupBtn = document.getElementById('tab-signup-btn');
     const authCardTitle = document.getElementById('auth-card-title');
@@ -10,212 +11,122 @@ document.addEventListener('DOMContentLoaded', () => {
     const authSwitchText = document.getElementById('auth-switch-text');
     const authSwitchBtn = document.getElementById('auth-switch-btn');
 
-    // Inputs & Elements
     const loginEmailInput = document.getElementById('login-email');
     const loginPasswordInput = document.getElementById('login-password');
     const signupNameInput = document.getElementById('signup-name');
     const signupEmailInput = document.getElementById('signup-email');
     const signupPasswordInput = document.getElementById('signup-password');
     const signupConfirmPasswordInput = document.getElementById('signup-confirm-password');
+    const signupTermsInput = document.getElementById('signup-terms');
     const pwdStrengthBar = document.getElementById('pwd-strength-bar');
     const pwdStrengthLabel = document.getElementById('pwd-strength-label');
     const pwdMatchHint = document.getElementById('pwd-match-hint');
 
-    // Social & Utility Buttons
-    const githubAuthBtn = document.getElementById('github-auth-btn');
-    const googleAuthBtn = document.getElementById('google-auth-btn');
-    const forgotPasswordLink = document.getElementById('forgot-password-link');
-
-    // Toast Notification System
-    function showToast(message, type = 'info') {
-        if (window.CodeMorphUI && window.CodeMorphUI.showToast) {
-            window.CodeMorphUI.showToast(message, type);
-        }
-    }
-
-    // Tab Switching (Sign In vs Sign Up)
-    function setAuthTab(tab) {
-        if (tab === 'login') {
-            tabLoginBtn.classList.add('active');
-            tabSignupBtn.classList.remove('active');
-            loginForm.classList.remove('hidden-form');
-            signupForm.classList.add('hidden-form');
-
-            authCardTitle.textContent = 'Welcome to CodeMorph';
-            authCardSubtitle.textContent = 'Sign in to sync your conversion history and custom templates';
-            authSwitchText.textContent = "Don't have an account yet?";
-            authSwitchBtn.textContent = 'Sign Up Free';
-        } else {
-            tabSignupBtn.classList.add('active');
-            tabLoginBtn.classList.remove('active');
-            signupForm.classList.remove('hidden-form');
-            loginForm.classList.add('hidden-form');
-
-            authCardTitle.textContent = 'Create Free Account';
-            authCardSubtitle.textContent = 'Start converting, debugging, and transforming code with CodeMorph';
-            authSwitchText.textContent = 'Already have an account?';
-            authSwitchBtn.textContent = 'Sign In';
-        }
-    }
-
-    if (tabLoginBtn && tabSignupBtn) {
-        tabLoginBtn.addEventListener('click', () => setAuthTab('login'));
-        tabSignupBtn.addEventListener('click', () => setAuthTab('signup'));
-    }
-
-    if (authSwitchBtn) {
-        authSwitchBtn.addEventListener('click', () => {
-            const isLoginActive = tabLoginBtn.classList.contains('active');
-            setAuthTab(isLoginActive ? 'signup' : 'login');
-        });
-    }
-
-    // Password Visibility Toggles
-    document.querySelectorAll('.password-toggle-btn').forEach(button => {
-        button.addEventListener('click', () => {
-            const targetId = button.getAttribute('data-target');
-            const input = document.getElementById(targetId);
-            const eyeOpen = button.querySelector('.eye-open');
-            const eyeClosed = button.querySelector('.eye-closed');
-
-            if (input.type === 'password') {
-                input.type = 'text';
-                eyeOpen.classList.add('hidden');
-                eyeClosed.classList.remove('hidden');
-            } else {
-                input.type = 'password';
-                eyeOpen.classList.remove('hidden');
-                eyeClosed.classList.add('hidden');
-            }
-        });
-    });
-
-    // Real-Time Password Strength Meter
-    if (signupPasswordInput) {
-        signupPasswordInput.addEventListener('input', () => {
-            const val = signupPasswordInput.value;
-            let score = 0;
-
-            if (val.length >= 8) score++;
-            if (/[A-Z]/.test(val) && /[a-z]/.test(val)) score++;
-            if (/[0-9]/.test(val) || /[^A-Za-z0-9]/.test(val)) score++;
-
-            pwdStrengthBar.className = 'meter-bar-fill';
-
-            if (val.length === 0) {
-                pwdStrengthLabel.textContent = 'Enter a password';
-            } else if (score === 1) {
-                pwdStrengthBar.classList.add('weak');
-                pwdStrengthLabel.textContent = 'Weak password (add length & mixed characters)';
-            } else if (score === 2) {
-                pwdStrengthBar.classList.add('medium');
-                pwdStrengthLabel.textContent = 'Moderate password (add numbers or symbols)';
-            } else if (score === 3) {
-                pwdStrengthBar.classList.add('strong');
-                pwdStrengthLabel.textContent = 'Strong password!';
-            }
-
-            checkPasswordMatch();
-        });
-    }
-
-    function checkPasswordMatch() {
-        if (!signupPasswordInput || !signupConfirmPasswordInput) return;
-        const p1 = signupPasswordInput.value;
-        const p2 = signupConfirmPasswordInput.value;
-
-        if (!p2) {
-            pwdMatchHint.textContent = '';
-            pwdMatchHint.className = 'input-hint';
-            return;
-        }
-
-        if (p1 === p2) {
-            pwdMatchHint.textContent = '✓ Passwords match';
-            pwdMatchHint.className = 'input-hint success';
-        } else {
-            pwdMatchHint.textContent = '✗ Passwords do not match';
-            pwdMatchHint.className = 'input-hint error';
-        }
-    }
-
-    if (signupConfirmPasswordInput) {
-        signupConfirmPasswordInput.addEventListener('input', checkPasswordMatch);
-    }
-
-    // Form Submission Handlers
     const ui = window.CodeMorphUI || {};
     const v = ui.validators || {
         isValidEmail: (e) => /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(e),
         isValidName: (n) => /^[A-Za-z][A-Za-z\s.'-]{1,49}$/.test(n),
         isStrongPassword: (p) => p.length >= 8 && /[A-Za-z]/.test(p) && /[0-9]/.test(p),
-        showFieldError: () => {},
-        clearFieldError: () => {}
+        showFieldError: () => { },
+        clearFieldError: () => { }
     };
+    const showToast = (msg, type = 'info') => ui.showToast && ui.showToast(msg, type);
 
-    const signupTermsInput = document.getElementById('signup-terms');
+    function getAccounts() {
+        const list = JSON.parse(localStorage.getItem(ACCOUNTS_KEY) || 'null');
+        if (Array.isArray(list) && list.length) return list;
+        const seed = [{ name: 'Ashutosh Uttekar', email: 'ashutosh110405@gmail.com', password: 'demo123456', bio: 'Developer • CodeMorph Studio', initials: 'AU' }];
+        localStorage.setItem(ACCOUNTS_KEY, JSON.stringify(seed));
+        return seed;
+    }
+
+    function getInitials(name) {
+        const parts = name.trim().split(/\s+/);
+        return parts.length > 1 ? (parts[0][0] + parts[parts.length - 1][0]).toUpperCase() : name.slice(0, 2).toUpperCase();
+    }
+
+    function saveSession(acc) {
+        localStorage.setItem(USER_KEY, JSON.stringify({
+            isLoggedIn: true,
+            name: acc.name,
+            email: acc.email,
+            bio: acc.bio || 'Developer • CodeMorph Studio',
+            initials: acc.initials || getInitials(acc.name)
+        }));
+    }
+
+    function setAuthTab(tab) {
+        const isLogin = tab === 'login';
+        tabLoginBtn.classList.toggle('active', isLogin);
+        tabSignupBtn.classList.toggle('active', !isLogin);
+        loginForm.classList.toggle('hidden-form', !isLogin);
+        signupForm.classList.toggle('hidden-form', isLogin);
+        authCardTitle.textContent = isLogin ? 'Welcome to CodeMorph' : 'Create Account';
+        authCardSubtitle.textContent = isLogin ? 'Sign in to sync your conversion history and custom templates' : 'Create a local account to start converting & running code';
+        if (authSwitchText) authSwitchText.textContent = isLogin ? "Don't have an account?" : 'Already have an account?';
+        if (authSwitchBtn) authSwitchBtn.textContent = isLogin ? 'Sign Up' : 'Sign In';
+    }
+
+    if (tabLoginBtn) tabLoginBtn.addEventListener('click', () => setAuthTab('login'));
+    if (tabSignupBtn) tabSignupBtn.addEventListener('click', () => setAuthTab('signup'));
+    if (authSwitchBtn) authSwitchBtn.addEventListener('click', () => setAuthTab(loginForm.classList.contains('hidden-form') ? 'login' : 'signup'));
+
+    document.querySelectorAll('.password-toggle-btn').forEach(btn => {
+        btn.addEventListener('click', () => {
+            const input = document.getElementById(btn.dataset.target);
+            if (!input) return;
+            const show = input.type === 'password';
+            input.type = show ? 'text' : 'password';
+            btn.querySelector('.eye-open').classList.toggle('hidden', show);
+            btn.querySelector('.eye-closed').classList.toggle('hidden', !show);
+        });
+    });
+
+    function checkPasswordMatch() {
+        const p1 = signupPasswordInput.value, p2 = signupConfirmPasswordInput.value;
+        pwdMatchHint.textContent = !p2 ? '' : p1 === p2 ? '✓ Passwords match' : '✗ Passwords do not match';
+        pwdMatchHint.className = !p2 ? 'input-hint' : `input-hint ${p1 === p2 ? 'success' : 'error'}`;
+    }
+
+    if (signupPasswordInput) {
+        signupPasswordInput.addEventListener('input', () => {
+            const val = signupPasswordInput.value;
+            const score = (val.length >= 8) + (/[A-Z]/.test(val) && /[a-z]/.test(val)) + (/[0-9]|[^A-Za-z0-9]/.test(val));
+            pwdStrengthBar.className = 'meter-bar-fill';
+            if (!val) pwdStrengthLabel.textContent = 'Enter a password';
+            else if (score <= 1) { pwdStrengthBar.classList.add('weak'); pwdStrengthLabel.textContent = 'Weak password'; }
+            else if (score === 2) { pwdStrengthBar.classList.add('medium'); pwdStrengthLabel.textContent = 'Moderate password'; }
+            else { pwdStrengthBar.classList.add('strong'); pwdStrengthLabel.textContent = 'Strong password!'; }
+            checkPasswordMatch();
+        });
+    }
+    if (signupConfirmPasswordInput) signupConfirmPasswordInput.addEventListener('input', checkPasswordMatch);
+
     [loginEmailInput, loginPasswordInput, signupNameInput, signupEmailInput, signupPasswordInput, signupConfirmPasswordInput, signupTermsInput]
         .filter(Boolean)
-        .forEach((el) => {
-            el.addEventListener(el.type === 'checkbox' ? 'change' : 'input', () => v.clearFieldError(el));
-        });
+        .forEach(el => el.addEventListener(el.type === 'checkbox' ? 'change' : 'input', () => v.clearFieldError(el)));
 
     if (loginForm) {
         loginForm.addEventListener('submit', (e) => {
             e.preventDefault();
             const email = loginEmailInput.value.trim();
-            const password = loginPasswordInput.value.trim();
-            v.clearFieldError(loginEmailInput);
-            v.clearFieldError(loginPasswordInput);
+            const password = loginPasswordInput.value;
+            [loginEmailInput, loginPasswordInput].forEach(el => v.clearFieldError(el));
 
-            let firstInvalid = null;
-            if (!email) {
-                v.showFieldError(loginEmailInput, 'Email address is compulsory.');
-                firstInvalid = firstInvalid || loginEmailInput;
-            } else if (!v.isValidEmail(email)) {
-                v.showFieldError(loginEmailInput, 'Enter a valid email with @ and domain.');
-                firstInvalid = firstInvalid || loginEmailInput;
-            }
+            let bad = null;
+            if (!email) bad = (v.showFieldError(loginEmailInput, 'Email is compulsory.'), loginEmailInput);
+            else if (!v.isValidEmail(email)) bad = (v.showFieldError(loginEmailInput, 'Enter a valid email with @ and domain.'), loginEmailInput);
+            if (!password) { v.showFieldError(loginPasswordInput, 'Password is compulsory.'); bad = bad || loginPasswordInput; }
+            else if (password.length < 6) { v.showFieldError(loginPasswordInput, 'Minimum 6 characters required.'); bad = bad || loginPasswordInput; }
+            if (bad) { bad.focus(); showToast('Please fix highlighted fields.', 'error'); return; }
 
-            if (!password) {
-                v.showFieldError(loginPasswordInput, 'Password is compulsory.');
-                firstInvalid = firstInvalid || loginPasswordInput;
-            } else if (password.length < 6) {
-                v.showFieldError(loginPasswordInput, 'Password must be at least 6 characters.');
-                firstInvalid = firstInvalid || loginPasswordInput;
-            }
+            const acc = getAccounts().find(a => a.email.toLowerCase() === email.toLowerCase());
+            if (!acc) { v.showFieldError(loginEmailInput, 'Account not found. Create an account first.'); loginEmailInput.focus(); showToast('Account not found.', 'error'); return; }
+            if (acc.password !== password) { v.showFieldError(loginPasswordInput, 'Incorrect password.'); loginPasswordInput.focus(); showToast('Incorrect password.', 'error'); return; }
 
-            if (firstInvalid) {
-                firstInvalid.focus();
-                showToast('Please fix the highlighted required fields.', 'error');
-                return;
-            }
-
-            const submitBtn = document.getElementById('login-submit-btn');
-            submitBtn.disabled = true;
-            submitBtn.innerHTML = '<span>Signing In...</span>';
-
-            setTimeout(() => {
-                submitBtn.disabled = false;
-                submitBtn.innerHTML = `<span>Sign In to CodeMorph</span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="5" y1="12" x2="19" y2="12"/><polyline points="12 5 19 12 12 19"/></svg>`;
-
-                const isDefaultUser = email.toLowerCase() === 'ashutosh110405@gmail.com';
-                const nameFromEmail = email.split('@')[0];
-                const cleanName = nameFromEmail.charAt(0).toUpperCase() + nameFromEmail.slice(1);
-                const userObj = {
-                    isLoggedIn: true,
-                    name: isDefaultUser ? 'Ashutosh Uttekar' : cleanName,
-                    email: email,
-                    initials: isDefaultUser ? 'AU' : cleanName.slice(0, 2).toUpperCase()
-                };
-
-                localStorage.setItem('codemorph_user', JSON.stringify(userObj));
-                showToast(`Welcome back, ${userObj.name}! Redirecting to converter...`, 'success');
-
-                setTimeout(() => {
-                    window.location.href = 'index.html';
-                }, 700);
-            }, 500);
+            saveSession(acc);
+            showToast(`Welcome back, ${acc.name}!`, 'success');
+            setTimeout(() => { window.location.href = 'index.html'; }, 500);
         });
     }
 
@@ -225,103 +136,42 @@ document.addEventListener('DOMContentLoaded', () => {
             const name = signupNameInput.value.trim();
             const email = signupEmailInput.value.trim();
             const password = signupPasswordInput.value;
-            const confirmPassword = signupConfirmPasswordInput.value;
-            const termsChecked = signupTermsInput && signupTermsInput.checked;
+            const confirm = signupConfirmPasswordInput.value;
+            const terms = signupTermsInput && signupTermsInput.checked;
+            [signupNameInput, signupEmailInput, signupPasswordInput, signupConfirmPasswordInput, signupTermsInput].forEach(el => v.clearFieldError(el));
 
-            [signupNameInput, signupEmailInput, signupPasswordInput, signupConfirmPasswordInput, signupTermsInput]
-                .forEach((el) => v.clearFieldError(el));
+            let bad = null;
+            if (!name) bad = (v.showFieldError(signupNameInput, 'Full name is compulsory.'), signupNameInput);
+            else if (!v.isValidName(name)) bad = (v.showFieldError(signupNameInput, 'Use 2–50 letters only.'), signupNameInput);
+            if (!email) { v.showFieldError(signupEmailInput, 'Email is compulsory.'); bad = bad || signupEmailInput; }
+            else if (!v.isValidEmail(email)) { v.showFieldError(signupEmailInput, 'Enter a valid email with @.'); bad = bad || signupEmailInput; }
+            if (!password) { v.showFieldError(signupPasswordInput, 'Password is compulsory.'); bad = bad || signupPasswordInput; }
+            else if (!v.isStrongPassword(password)) { v.showFieldError(signupPasswordInput, 'Use 8+ chars with letters & numbers.'); bad = bad || signupPasswordInput; }
+            if (!confirm || password !== confirm) { v.showFieldError(signupConfirmPasswordInput, confirm ? 'Passwords do not match.' : 'Confirm your password.'); bad = bad || signupConfirmPasswordInput; }
+            if (!terms) { v.showFieldError(signupTermsInput, 'Accept Terms & Privacy Policy.'); bad = bad || signupTermsInput; }
+            if (bad) { bad.focus(); showToast('Please fix all required fields.', 'error'); return; }
 
-            let firstInvalid = null;
-            if (!name) {
-                v.showFieldError(signupNameInput, 'Full name is compulsory.');
-                firstInvalid = firstInvalid || signupNameInput;
-            } else if (!v.isValidName(name)) {
-                v.showFieldError(signupNameInput, 'Use 2–50 letters only (no numbers).');
-                firstInvalid = firstInvalid || signupNameInput;
-            }
-
-            if (!email) {
-                v.showFieldError(signupEmailInput, 'Email address is compulsory.');
-                firstInvalid = firstInvalid || signupEmailInput;
-            } else if (!v.isValidEmail(email)) {
-                v.showFieldError(signupEmailInput, 'Enter a valid email with @ and domain.');
-                firstInvalid = firstInvalid || signupEmailInput;
-            }
-
-            if (!password) {
-                v.showFieldError(signupPasswordInput, 'Password is compulsory.');
-                firstInvalid = firstInvalid || signupPasswordInput;
-            } else if (!v.isStrongPassword(password)) {
-                v.showFieldError(signupPasswordInput, 'Use 8+ characters with letters and numbers.');
-                firstInvalid = firstInvalid || signupPasswordInput;
-            }
-
-            if (!confirmPassword) {
-                v.showFieldError(signupConfirmPasswordInput, 'Please confirm your password.');
-                firstInvalid = firstInvalid || signupConfirmPasswordInput;
-            } else if (password !== confirmPassword) {
-                v.showFieldError(signupConfirmPasswordInput, 'Passwords do not match.');
-                firstInvalid = firstInvalid || signupConfirmPasswordInput;
-            }
-
-            if (!termsChecked) {
-                v.showFieldError(signupTermsInput, 'You must accept the Terms & Privacy Policy.');
-                firstInvalid = firstInvalid || signupTermsInput;
-            }
-
-            if (firstInvalid) {
-                firstInvalid.focus();
-                showToast('Please fix all required fields before creating an account.', 'error');
+            const accounts = getAccounts();
+            if (accounts.some(a => a.email.toLowerCase() === email.toLowerCase())) {
+                v.showFieldError(signupEmailInput, 'Email already registered. Please sign in.');
+                signupEmailInput.focus();
+                showToast('Account already exists.', 'warning');
                 return;
             }
 
-            const submitBtn = document.getElementById('signup-submit-btn');
-            submitBtn.disabled = true;
-            submitBtn.innerHTML = '<span>Creating Account...</span>';
-
-            setTimeout(() => {
-                submitBtn.disabled = false;
-                submitBtn.innerHTML = `<span>Create Free Account</span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="5" y1="12" x2="19" y2="12"/><polyline points="12 5 19 12 12 19"/></svg>`;
-
-                const parts = name.split(' ');
-                const initials = parts.length > 1
-                    ? (parts[0][0] + parts[1][0]).toUpperCase()
-                    : name.slice(0, 2).toUpperCase();
-
-                const userObj = {
-                    isLoggedIn: true,
-                    name: name,
-                    email: email,
-                    initials: initials
-                };
-
-                localStorage.setItem('codemorph_user', JSON.stringify(userObj));
-                showToast(`Account created! Welcome, ${name}! Redirecting...`, 'success');
-
-                setTimeout(() => {
-                    window.location.href = 'index.html';
-                }, 700);
-            }, 500);
+            const newAcc = { name, email, password, bio: 'Developer • CodeMorph Studio', initials: getInitials(name) };
+            accounts.push(newAcc);
+            localStorage.setItem(ACCOUNTS_KEY, JSON.stringify(accounts));
+            saveSession(newAcc);
+            showToast(`Account created! Welcome, ${name}!`, 'success');
+            setTimeout(() => { window.location.href = 'index.html'; }, 500);
         });
     }
 
-    // Social Login Buttons
-    if (githubAuthBtn) {
-        githubAuthBtn.addEventListener('click', () => {
-            showToast('GitHub OAuth ready for backend integration.', 'info');
-        });
-    }
-
-    if (googleAuthBtn) {
-        googleAuthBtn.addEventListener('click', () => {
-            showToast('Google OAuth ready for backend integration.', 'info');
-        });
-    }
-
-    if (forgotPasswordLink) {
-        forgotPasswordLink.addEventListener('click', (e) => {
-            e.preventDefault();
-            showToast('Password reset link will be sent to your email when backend is connected.', 'info');
-        });
-    }
+    document.getElementById('github-auth-btn')?.addEventListener('click', () => showToast('GitHub OAuth ready for backend integration.', 'info'));
+    document.getElementById('google-auth-btn')?.addEventListener('click', () => showToast('Google OAuth ready for backend integration.', 'info'));
+    document.getElementById('forgot-password-link')?.addEventListener('click', (e) => {
+        e.preventDefault();
+        showToast('Password reset link requires backend integration.', 'info');
+    });
 });
