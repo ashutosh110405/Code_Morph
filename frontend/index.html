@@ -145,6 +145,21 @@
             </div>
         </div>
 
+        <!-- Syntax Error & Auto-Fix Suggestion Banner -->
+        <section id="converter-error-panel" class="converter-error-panel hidden" aria-live="polite">
+            <div class="converter-error-head">
+                <div class="history-meta-left">
+                    <span class="history-type-badge type-error" id="converter-error-count">Syntax Errors</span>
+                    <span class="history-title" id="converter-error-title">Fix issues in source code before converting</span>
+                </div>
+                <div class="history-meta-right">
+                    <button type="button" id="fix-and-convert-btn" class="btn btn-primary">Auto-Fix &amp; Convert</button>
+                    <button type="button" id="dismiss-error-btn" class="tool-btn">Dismiss</button>
+                </div>
+            </div>
+            <ol id="converter-error-list" class="converter-error-list"></ol>
+        </section>
+
         <!-- Side-by-Side Split Editors -->
         <div class="converter-container">
             <!-- Source Code Panel (Left) -->

@@ -351,12 +351,111 @@
         window.addEventListener('scroll', hideMenu, true);
     }
 
+    function confirmAction({
+        title = 'Confirm Action',
+        message = 'Are you sure you want to proceed?',
+        confirmText = 'Confirm',
+        cancelText = 'Cancel',
+        danger = true
+    } = {}) {
+        return new Promise((resolve) => {
+            let overlay = document.getElementById('cm-confirm-modal');
+            if (overlay) overlay.remove();
+
+            overlay = document.createElement('div');
+            overlay.id = 'cm-confirm-modal';
+            overlay.className = 'cm-confirm-overlay';
+            overlay.innerHTML = `
+                <div class="cm-confirm-card" role="dialog" aria-modal="true" aria-labelledby="cm-confirm-title">
+                    <div class="cm-confirm-head">
+                        <div class="cm-confirm-icon ${danger ? 'is-danger' : ''}">
+                            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M10.29 3.86L1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0z"/><line x1="12" y1="9" x2="12" y2="13"/><line x1="12" y1="17" x2="12.01" y2="17"/></svg>
+                        </div>
+                        <h3 id="cm-confirm-title" class="cm-confirm-title"></h3>
+                    </div>
+                    <p class="cm-confirm-msg"></p>
+                    <div class="cm-confirm-actions">
+                        <button type="button" class="btn btn-outline" id="cm-confirm-cancel"></button>
+                        <button type="button" class="btn btn-primary" id="cm-confirm-ok"></button>
+                    </div>
+                </div>
+            `;
+
+            overlay.querySelector('#cm-confirm-title').textContent = title;
+            overlay.querySelector('.cm-confirm-msg').textContent = message;
+            overlay.querySelector('#cm-confirm-cancel').textContent = cancelText;
+            overlay.querySelector('#cm-confirm-ok').textContent = confirmText;
+
+            const close = (result) => {
+                document.removeEventListener('keydown', onKey);
+                overlay.remove();
+                resolve(result);
+            };
+            const onKey = (e) => {
+                if (e.key === 'Escape') close(false);
+            };
+
+            overlay.querySelector('#cm-confirm-cancel').addEventListener('click', () => close(false));
+            overlay.querySelector('#cm-confirm-ok').addEventListener('click', () => close(true));
+            overlay.addEventListener('click', (e) => {
+                if (e.target === overlay) close(false);
+            });
+            document.addEventListener('keydown', onKey);
+            document.body.appendChild(overlay);
+            overlay.querySelector('#cm-confirm-ok').focus();
+        });
+    }
+
+    function syncAuthUI() {
+        const user = JSON.parse(localStorage.getItem('codemorph_user') || 'null');
+        const loggedIn = Boolean(user && user.isLoggedIn);
+
+        const sName = document.getElementById('sidebar-name');
+        const sEmail = document.getElementById('sidebar-email');
+        const sAvatar = document.getElementById('sidebar-avatar');
+        if (sName) sName.textContent = loggedIn ? (user.name || 'User') : 'Guest User';
+        if (sEmail) sEmail.textContent = loggedIn ? (user.email || '') : 'Not signed in';
+        if (sAvatar) sAvatar.textContent = loggedIn ? (user.initials || 'U') : 'GU';
+
+        const headerAuth = document.querySelector('.studio-quick-actions a[href="auth.html"], .studio-quick-actions a[data-auth-mode]');
+        if (headerAuth) {
+            headerAuth.dataset.authMode = loggedIn ? 'logout' : 'login';
+            headerAuth.title = loggedIn ? 'Logout of CodeMorph' : 'Sign In or Create Account';
+            headerAuth.innerHTML = loggedIn
+                ? `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/><polyline points="16 17 21 12 16 7"/><line x1="21" y1="12" x2="9" y2="12"/></svg><span>Logout</span>`
+                : `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M15 3h4a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2h-4"/><polyline points="10 17 15 12 10 7"/><line x1="15" y1="12" x2="3" y2="12"/></svg><span>Sign In</span>`;
+        }
+
+        const sidebarAuth = document.getElementById('auth-action-link');
+        if (sidebarAuth) {
+            sidebarAuth.dataset.authMode = loggedIn ? 'logout' : 'login';
+            sidebarAuth.textContent = loggedIn ? 'Logout' : 'Sign In / Create Account';
+        }
+    }
+
     function initSmoothPageNavigation() {
-        document.addEventListener('click', (e) => {
+        document.addEventListener('click', async (e) => {
             const link = e.target.closest('a[href]');
             if (!link || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return;
             const href = link.getAttribute('href');
             if (!href || href.startsWith('#') || href.startsWith('http') || link.target === '_blank') return;
+
+            if (link.dataset.authMode === 'logout') {
+                e.preventDefault();
+                const ok = await confirmAction({
+                    title: 'Logout',
+                    message: 'Are you sure you want to log out of CodeMorph?',
+                    confirmText: 'Logout'
+                });
+                if (!ok) return;
+                localStorage.removeItem('codemorph_user');
+                syncAuthUI();
+                showToast('Logged out successfully.', 'info');
+                setTimeout(() => { window.location.href = 'auth.html'; }, 350);
+                return;
+            }
+
+            if (link.id === 'signout-link') return;
 
             // On HTTP/Live Server, CSS @view-transition handles smooth morphing natively
             if (window.location.protocol !== 'file:' && 'CSSViewTransitionRule' in window) return;
@@ -372,6 +471,7 @@
     document.addEventListener('DOMContentLoaded', () => {
         applyPreferences();
         protectLogoElements();
+        syncAuthUI();
         initCustomContextMenu();
         initSmoothPageNavigation();
     });
@@ -413,5 +513,5 @@
         }
     };
 
-    window.CodeMorphUI = { showToast, applyTheme, applyPreferences, validators };
+    window.CodeMorphUI = { showToast, confirmAction, syncAuthUI, applyTheme, applyPreferences, validators };
 })();
