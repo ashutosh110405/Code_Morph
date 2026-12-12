@@ -2080,7 +2080,8 @@ body.auth-standalone {
     .profile-visual-grid,
     .settings-grid,
     .dash-kpi-grid,
-    .dash-grid-2 {
+    .dash-grid-2,
+    .ai-suggestions-grid {
         grid-template-columns: 1fr;
     }
 }
@@ -2423,6 +2424,285 @@ body,
     gap: 10px;
     padding-top: 16px;
     border-top: 1px solid var(--border-color);
+}
+.cm-confirm-overlay {
+    position: fixed;
+    inset: 0;
+    background-color: rgba(0, 0, 0, 0.45);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 20px;
+    z-index: 1500;
+    animation: cmMenuFade 0.14s ease;
+}
+.cm-confirm-card {
+    width: 100%;
+    max-width: 400px;
+    background-color: var(--bg-surface);
+    border: 1px solid var(--border-color);
+    border-radius: 14px;
+    padding: 22px;
+    box-shadow: var(--shadow-lg);
+    display: flex;
+    flex-direction: column;
+    gap: 14px;
+}
+.cm-confirm-head {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+}
+.cm-confirm-icon {
+    width: 38px;
+    height: 38px;
+    border-radius: 10px;
+    background-color: var(--bg-hover);
+    color: var(--text-main);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+}
+.cm-confirm-icon.is-danger {
+    background-color: var(--crimson-light);
+    color: var(--crimson);
+}
+.cm-confirm-icon svg {
+    width: 20px;
+    height: 20px;
+}
+.cm-confirm-title {
+    margin: 0;
+    font-size: 16px;
+    font-weight: 800;
+    color: var(--text-main);
+}
+.cm-confirm-msg {
+    margin: 0;
+    font-size: 13.5px;
+    line-height: 1.5;
+    color: var(--text-secondary);
+}
+.cm-confirm-actions {
+    display: flex;
+    justify-content: flex-end;
+    gap: 8px;
+    margin-top: 4px;
+}
+.ai-demo-thread {
+    max-width: 780px;
+    width: 100%;
+    margin: 12px auto 0;
+    display: flex;
+    flex-direction: column;
+    gap: 14px;
+}
+.ai-demo-user {
+    align-self: flex-end;
+    max-width: 82%;
+    background-color: var(--crimson-light);
+    border: 1px solid var(--crimson-border);
+    color: var(--text-main);
+    padding: 10px 14px;
+    border-radius: 12px 12px 4px 12px;
+    font-size: 13.5px;
+    font-weight: 500;
+}
+.ai-demo-reply {
+    background-color: var(--bg-surface);
+    border: 1px solid var(--border-color);
+    border-radius: 12px;
+    padding: 14px 16px;
+    box-shadow: var(--shadow-sm);
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+}
+.ai-demo-reply-head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+}
+.ai-demo-code {
+    margin: 0;
+    padding: 12px 14px;
+    border-radius: 8px;
+    background-color: var(--bg-body);
+    border: 1px solid var(--border-color);
+    font-family: 'Fira Code', Consolas, 'Courier New', monospace;
+    font-size: 12.5px;
+    line-height: 1.55;
+    color: var(--text-main);
+    overflow-x: auto;
+}
+.ai-suggestions-wrap {
+    max-width: 780px;
+    width: 100%;
+    margin: 18px auto 8px;
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+}
+.ai-suggestions-label {
+    font-size: 12px;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 0.5px;
+    color: var(--text-muted);
+}
+.ai-suggestions-grid {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 10px;
+}
+.ai-suggestion-card {
+    text-align: left;
+    padding: 12px 14px;
+    border-radius: 10px;
+    background-color: var(--bg-surface);
+    border: 1px solid var(--border-color);
+    cursor: pointer;
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+    transition: border-color 0.15s ease, transform 0.15s ease;
+}
+.ai-suggestion-card:hover {
+    border-color: var(--crimson);
+    transform: translateY(-2px);
+}
+.ai-sug-title {
+    font-size: 13px;
+    font-weight: 700;
+    color: var(--text-main);
+}
+.ai-sug-desc {
+    font-size: 12px;
+    line-height: 1.4;
+    color: var(--text-muted);
+}
+@keyframes aiDotBounce {
+    0%,
+    80%,
+    100% {
+        opacity: 0.3;
+        transform: translateY(0);
+    }
+    40% {
+        opacity: 1;
+        transform: translateY(-3px);
+    }
+}
+.ai-demo-user,
+.ai-demo-reply,
+.ai-thinking-card {
+    animation: cmViewIn 0.24s cubic-bezier(0.22, 1, 0.36, 1);
+}
+.ai-thinking-card {
+    display: inline-flex;
+    align-items: center;
+    gap: 10px;
+    align-self: flex-start;
+    padding: 10px 14px;
+    border-radius: 10px;
+    background-color: var(--bg-surface);
+    border: 1px solid var(--border-color);
+    font-size: 13px;
+    font-weight: 600;
+    color: var(--text-muted);
+}
+.ai-dots {
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+}
+.ai-dots span {
+    width: 6px;
+    height: 6px;
+    border-radius: 999px;
+    background-color: var(--crimson);
+    animation: aiDotBounce 1s infinite ease-in-out;
+}
+.ai-dots span:nth-child(2) {
+    animation-delay: 0.16s;
+}
+.settings-input[readonly] {
+    background-color: var(--bg-body);
+    color: var(--text-muted);
+    cursor: not-allowed;
+}
+.console-error {
+    color: var(--crimson);
+    font-weight: 600;
+}
+.console-success {
+    color: var(--status-success-text);
+    font-weight: 600;
+}
+.status-error {
+    background-color: var(--status-input-bg);
+    color: var(--status-input-text);
+    border-color: var(--status-input-border);
+}
+.terminal-input-row {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    padding: 8px 14px;
+    background-color: var(--bg-surface-subtle);
+    border-top: 1px solid var(--border-color);
+    font-family: 'Fira Code', Consolas, 'Courier New', monospace;
+    font-size: 12.5px;
+}
+.terminal-prompt-prefix {
+    color: var(--crimson);
+    font-weight: 700;
+    white-space: nowrap;
+}
+.terminal-cmd-input {
+    flex: 1;
+    border: none;
+    outline: none;
+    background: transparent;
+    color: var(--text-main);
+    font-family: inherit;
+    font-size: 12.5px;
+}
+.converter-error-panel {
+    background-color: var(--bg-surface);
+    border: 1px solid var(--crimson-border);
+    border-radius: 10px;
+    padding: 12px 16px;
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+    box-shadow: var(--shadow-sm);
+    animation: cmViewIn 0.2s ease;
+}
+.converter-error-head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    flex-wrap: wrap;
+}
+.converter-error-list {
+    margin: 0;
+    padding-left: 20px;
+    display: flex;
+    flex-direction: column;
+    gap: 5px;
+    font-size: 12.5px;
+    color: var(--text-main);
+}
+.converter-error-suggestion {
+    color: var(--status-success-text);
+    font-weight: 600;
+}
+.ai-dots span:nth-child(3) {
+    animation-delay: 0.32s;
 }
 @media (prefers-reduced-motion: reduce) {
     *,

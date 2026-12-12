@@ -263,19 +263,164 @@ int main() {
         }
     }
 
-    function convertCode() {
-        const code = sourceCode.value.trim();
+    const errorPanel = document.getElementById('converter-error-panel');
+    const errorCountEl = document.getElementById('converter-error-count');
+    const errorListEl = document.getElementById('converter-error-list');
+    const fixAndConvertBtn = document.getElementById('fix-and-convert-btn');
+    const dismissErrorBtn = document.getElementById('dismiss-error-btn');
+
+    function hideErrorPanel() {
+        if (errorPanel) errorPanel.classList.add('hidden');
+    }
+
+    function detectAndPrepareFixes(code, lang) {
+        const lines = code.split('\n');
+        const fixedLines = [...lines];
+        const errors = [];
+        const stack = [];
+        const pairs = { '(': ')', '[': ']', '{': '}' };
+        const closing = new Set([')', ']', '}']);
+
+        const typos = {
+            python: [
+                { bad: /\bprnit\s*\(/g, right: 'print(', desc: 'Typo "prnit("', fixDesc: 'Replace with "print("' },
+                { bad: /\bpint\s*\(/g, right: 'print(', desc: 'Typo "pint("', fixDesc: 'Replace with "print("' }
+            ],
+            javascript: [
+                { bad: /\bcosole\.log\b/g, right: 'console.log', desc: 'Typo "cosole.log"', fixDesc: 'Replace with "console.log"' },
+                { bad: /\bconsol\.log\b/g, right: 'console.log', desc: 'Typo "consol.log"', fixDesc: 'Replace with "console.log"' }
+            ],
+            c: [
+                { bad: /\bpritnf\s*\(/g, right: 'printf(', desc: 'Typo "pritnf("', fixDesc: 'Replace with "printf("' }
+            ],
+            cpp: [
+                { bad: /\bcuot\s*<</g, right: 'cout <<', desc: 'Typo "cuot <<"', fixDesc: 'Replace with "cout <<"' }
+            ],
+            java: [
+                { bad: /\bSystme\.out/g, right: 'System.out', desc: 'Typo "Systme.out"', fixDesc: 'Replace with "System.out"' }
+            ]
+        };
+
+        for (let i = 0; i < lines.length; i++) {
+            const lineNum = i + 1;
+            let cur = fixedLines[i];
+            const trimmed = cur.trim();
+            if (!trimmed || trimmed.startsWith('#') || trimmed.startsWith('//')) continue;
+
+            // 1. Typo checks
+            (typos[lang] || []).forEach(t => {
+                if (t.bad.test(cur)) {
+                    cur = cur.replace(t.bad, t.right);
+                    errors.push({ line: lineNum, message: t.desc, suggestion: t.fixDesc });
+                }
+            });
+
+            // 2. Unclosed quotes & brackets on line
+            let inQuote = null;
+            for (let j = 0; j < cur.length; j++) {
+                const ch = cur[j];
+                if (inQuote) {
+                    if (ch === inQuote && cur[j - 1] !== '\\') inQuote = null;
+                    continue;
+                }
+                if (ch === '"' || ch === "'" || (lang === 'javascript' && ch === '`')) {
+                    inQuote = ch;
+                    continue;
+                }
+                if (lang === 'python' && ch === '#') break;
+                if (lang !== 'python' && ch === '/' && cur[j + 1] === '/') break;
+                if (pairs[ch]) stack.push({ ch, line: lineNum });
+                else if (closing.has(ch)) {
+                    if (stack.length > 0 && pairs[stack[stack.length - 1].ch] === ch) {
+                        stack.pop();
+                    } else {
+                        errors.push({ line: lineNum, message: `Unexpected '${ch}'`, suggestion: `Remove extra '${ch}' on line ${lineNum}` });
+                        cur = cur.slice(0, j) + cur.slice(j + 1);
+                        j--;
+                    }
+                }
+            }
+            if (inQuote) {
+                errors.push({ line: lineNum, message: `Unterminated string (${inQuote})`, suggestion: `Add closing ${inQuote} on line ${lineNum}` });
+                cur = cur + inQuote;
+            }
+
+            // 3. Python missing ':'
+            if (lang === 'python') {
+                const curTrim = cur.trim();
+                if (/^(def|if|elif|else|for|while|class)\b/.test(curTrim) && !curTrim.endsWith(':')) {
+                    errors.push({ line: lineNum, message: `Missing ':' at end of block header`, suggestion: `Append ':' on line ${lineNum}` });
+                    cur = cur.replace(/\s*$/, ':');
+                }
+            }
+
+            // 4. C / C++ / Java missing ';'
+            if (lang === 'c' || lang === 'cpp' || lang === 'java') {
+                const curTrim = cur.trim();
+                const skipSemi = /^(#|public\s+class|class\b|if\b|else\b|for\b|while\b|switch\b|using\b.*?;|.*[{};]$)/.test(curTrim);
+                if (!skipSemi && !curTrim.endsWith(';') && !curTrim.endsWith(') {')) {
+                    errors.push({ line: lineNum, message: `Missing ';' at end of statement`, suggestion: `Append ';' on line ${lineNum}` });
+                    cur = cur.replace(/\s*$/, ';');
+                }
+            }
+
+            fixedLines[i] = cur;
+        }
+
+        // Balance any remaining unclosed '(' / '[' / '{' in ascending order
+        while (stack.length > 0) {
+            const unclosed = stack.pop();
+            const expected = pairs[unclosed.ch];
+            errors.push({ line: unclosed.line, message: `Unclosed '${unclosed.ch}'`, suggestion: `Add closing '${expected}' at line ${unclosed.line}` });
+            const idx = unclosed.line - 1;
+            if (fixedLines[idx].trim().endsWith(';') || fixedLines[idx].trim().endsWith(':')) {
+                const last = fixedLines[idx].trim().slice(-1);
+                fixedLines[idx] = fixedLines[idx].replace(new RegExp(`\\${last}\\s*$`), `${expected}${last}`);
+            } else {
+                fixedLines[idx] = fixedLines[idx] + expected;
+            }
+        }
+
+        errors.sort((a, b) => a.line - b.line);
+        return { errors, fixedCode: fixedLines.join('\n') };
+    }
+
+    function showErrorPanel(errors, fixedCode) {
+        if (!errorPanel || !errorListEl) return;
+        errorCountEl.textContent = `${errors.length} Error${errors.length > 1 ? 's' : ''} Found`;
+        errorListEl.innerHTML = '';
+        errors.forEach(err => {
+            const li = document.createElement('li');
+            const strong = document.createElement('strong');
+            strong.textContent = `Line ${err.line}: `;
+            const msg = document.createTextNode(`${err.message} → `);
+            const sug = document.createElement('span');
+            sug.className = 'converter-error-suggestion';
+            sug.textContent = `Suggestion: ${err.suggestion}`;
+            li.appendChild(strong);
+            li.appendChild(msg);
+            li.appendChild(sug);
+            errorListEl.appendChild(li);
+        });
+        errorPanel.dataset.fixedCode = fixedCode;
+        errorPanel.classList.remove('hidden');
+    }
+
+    function convertCode(skipErrorCheck = false) {
+        const code = sourceCode.value;
         const fromLang = sourceLang.value;
         const toLang = targetLang.value;
         const preserveComments = preserveCommentsCheckbox ? preserveCommentsCheckbox.checked : true;
 
-        if (!code) {
+        if (!code.trim()) {
+            hideErrorPanel();
             showToast('Please enter or paste code to convert.', 'warning');
             sourceCode.focus();
             return;
         }
 
         if (fromLang === toLang) {
+            hideErrorPanel();
             showToast('Source and Target languages are identical.', 'info');
             targetCode.value = code;
             updateLineNumbers(targetCode, targetGutter);
@@ -284,6 +429,18 @@ int main() {
             conversionStatus.className = 'status-pill status-ready';
             return;
         }
+
+        if (!skipErrorCheck) {
+            const { errors, fixedCode } = detectAndPrepareFixes(code, fromLang);
+            if (errors.length > 0) {
+                showErrorPanel(errors, fixedCode);
+                conversionStatus.textContent = `Error (Line ${errors[0].line})`;
+                conversionStatus.className = 'status-pill status-error';
+                showToast(`Found ${errors.length} error(s) in ${fromLang.toUpperCase()} code — review suggestion or click Auto-Fix & Convert.`, 'error');
+                return;
+            }
+        }
+        hideErrorPanel();
 
         loadingOverlay.classList.remove('hidden');
         conversionStatus.textContent = 'Converting...';
@@ -464,13 +621,32 @@ int main() {
         showToast(`Downloaded as ${filename}!`, 'success');
     }
 
+    function syncTargetOptions() {
+        const src = sourceLang.value;
+        let firstValid = null;
+        Array.from(targetLang.options).forEach(opt => {
+            const same = opt.value === src;
+            opt.hidden = same;
+            opt.disabled = same;
+            if (!same && !firstValid) firstValid = opt.value;
+        });
+        if (targetLang.value === src && firstValid) {
+            targetLang.value = firstValid;
+        }
+        updateFilenames();
+    }
+
     function swapLanguages() {
         const currentSource = sourceLang.value;
         const currentTarget = targetLang.value;
 
+        Array.from(targetLang.options).forEach(opt => {
+            opt.hidden = false;
+            opt.disabled = false;
+        });
         sourceLang.value = currentTarget;
         targetLang.value = currentSource;
-        updateFilenames();
+        syncTargetOptions();
 
         if (targetCode.value.trim()) {
             const temp = sourceCode.value;
@@ -486,7 +662,17 @@ int main() {
         showToast(`Swapped: ${currentTarget.toUpperCase()} ⇄ ${currentSource.toUpperCase()}`, 'info');
     }
 
-    function clearEditor() {
+    async function clearEditor() {
+        if (sourceCode.value.trim() || targetCode.value.trim()) {
+            const ok = window.CodeMorphUI && window.CodeMorphUI.confirmAction
+                ? await window.CodeMorphUI.confirmAction({
+                    title: 'Clear Converter Code',
+                    message: 'Clear both source input and converted output code from the editor?',
+                    confirmText: 'Clear Code'
+                })
+                : true;
+            if (!ok) return;
+        }
         sourceCode.value = '';
         targetCode.value = '';
         updateLineNumbers(sourceCode, sourceGutter);
@@ -495,11 +681,29 @@ int main() {
         updateStats(targetCode, targetStats);
         conversionStatus.textContent = 'Waiting for Input';
         conversionStatus.className = 'status-pill status-ready';
+        hideErrorPanel();
         showToast('Editors cleared!', 'info');
     }
 
     // Event Listeners
+    if (fixAndConvertBtn) {
+        fixAndConvertBtn.addEventListener('click', () => {
+            const fixed = errorPanel && errorPanel.dataset.fixedCode;
+            if (fixed !== undefined) {
+                sourceCode.value = fixed;
+                updateLineNumbers(sourceCode, sourceGutter);
+                updateStats(sourceCode, sourceStats);
+                showToast('Applied suggested fixes to source code!', 'info');
+            }
+            convertCode(true);
+        });
+    }
+    if (dismissErrorBtn) {
+        dismissErrorBtn.addEventListener('click', hideErrorPanel);
+    }
+
     sourceCode.addEventListener('input', () => {
+        hideErrorPanel();
         updateLineNumbers(sourceCode, sourceGutter);
         updateStats(sourceCode, sourceStats);
     });
@@ -522,7 +726,7 @@ int main() {
         }
     });
 
-    convertBtn.addEventListener('click', convertCode);
+    convertBtn.addEventListener('click', () => convertCode(false));
     sampleBtn.addEventListener('click', loadSampleCode);
     clearBtn.addEventListener('click', clearEditor);
     swapBtn.addEventListener('click', swapLanguages);
@@ -545,7 +749,7 @@ int main() {
     });
 
     sourceLang.addEventListener('change', () => {
-        updateFilenames();
+        syncTargetOptions();
         showToast(`Source language: ${sourceLang.value.toUpperCase()}`, 'info');
     });
 
@@ -554,8 +758,22 @@ int main() {
         showToast(`Target language: ${targetLang.value.toUpperCase()}`, 'info');
     });
 
+    // Load code transferred from Virtual IDE if present
+    const ideTransfer = JSON.parse(sessionStorage.getItem('codemorph_converter_transfer') || 'null');
+    if (ideTransfer && ideTransfer.code) {
+        if (ideTransfer.lang && fileExtensions[ideTransfer.lang]) {
+            sourceLang.value = ideTransfer.lang;
+            if (targetLang.value === sourceLang.value) {
+                targetLang.value = sourceLang.value === 'python' ? 'cpp' : 'python';
+            }
+        }
+        sourceCode.value = ideTransfer.code;
+        sessionStorage.removeItem('codemorph_converter_transfer');
+        showToast('Loaded code from Virtual IDE! Click Convert Code.', 'info');
+    }
+
     // Initialize
-    updateFilenames();
+    syncTargetOptions();
     updateLineNumbers(sourceCode, sourceGutter);
     updateLineNumbers(targetCode, targetGutter);
     updateStats(sourceCode, sourceStats);
