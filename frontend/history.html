@@ -1,5 +1,6 @@
 <!DOCTYPE html>
 <html lang="en">
+
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
@@ -9,8 +10,11 @@
     <link rel="stylesheet" href="style.css">
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link href="https://fonts.googleapis.com/css2?family=Fira+Code:wght@400;500;600&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    <link
+        href="https://fonts.googleapis.com/css2?family=Fira+Code:wght@400;500;600&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap"
+        rel="stylesheet">
 </head>
+
 <body>
 
     <!-- Left Sidebar Navigation -->
@@ -27,27 +31,47 @@
 
         <nav class="sidebar-nav">
             <a href="index.html" class="nav-item">
-                <svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="16 18 22 12 16 6"/><polyline points="8 6 2 12 8 18"/></svg>
+                <svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                    <polyline points="16 18 22 12 16 6" />
+                    <polyline points="8 6 2 12 8 18" />
+                </svg>
                 <span>Converter</span>
             </a>
             <a href="ide.html" class="nav-item">
-                <svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="2" y="3" width="20" height="14" rx="2"/><line x1="8" y1="21" x2="16" y2="21"/><line x1="12" y1="17" x2="12" y2="21"/></svg>
+                <svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                    <rect x="2" y="3" width="20" height="14" rx="2" />
+                    <line x1="8" y1="21" x2="16" y2="21" />
+                    <line x1="12" y1="17" x2="12" y2="21" />
+                </svg>
                 <span>Virtual IDE</span>
             </a>
             <a href="prompt.html" class="nav-item">
-                <svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"/></svg>
+                <svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                    <polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2" />
+                </svg>
                 <span>Prompt to Code</span>
             </a>
             <a href="dashboard.html" class="nav-item" id="nav-dashboard">
-                <svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="7" height="7"/><rect x="14" y="3" width="7" height="7"/><rect x="14" y="14" width="7" height="7"/><rect x="3" y="14" width="7" height="7"/></svg>
+                <svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                    <rect x="3" y="3" width="7" height="7" />
+                    <rect x="14" y="3" width="7" height="7" />
+                    <rect x="14" y="14" width="7" height="7" />
+                    <rect x="3" y="14" width="7" height="7" />
+                </svg>
                 <span>Dashboard</span>
             </a>
             <a href="history.html" class="nav-item active" id="nav-history">
-                <svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg>
+                <svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                    <circle cx="12" cy="12" r="10" />
+                    <polyline points="12 6 12 12 16 14" />
+                </svg>
                 <span>History</span>
             </a>
             <a href="profile.html" class="nav-item">
-                <svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg>
+                <svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                    <path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2" />
+                    <circle cx="12" cy="7" r="4" />
+                </svg>
                 <span>Profile</span>
             </a>
         </nav>
@@ -79,11 +103,18 @@
 
             <div class="studio-quick-actions">
                 <button type="button" id="clear-history-btn" class="btn btn-outline" title="Clear History">
-                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="3 6 5 6 21 6"/><path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"/></svg>
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                        <polyline points="3 6 5 6 21 6" />
+                        <path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2" />
+                    </svg>
                     <span>Clear All</span>
                 </button>
                 <a href="auth.html" class="btn btn-outline" title="Sign In or Create Account">
-                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M15 3h4a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2h-4"/><polyline points="10 17 15 12 10 7"/><line x1="15" y1="12" x2="3" y2="12"/></svg>
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                        <path d="M15 3h4a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2h-4" />
+                        <polyline points="10 17 15 12 10 7" />
+                        <line x1="15" y1="12" x2="3" y2="12" />
+                    </svg>
                     <span>Sign In</span>
                 </a>
             </div>
@@ -98,7 +129,8 @@
                 <button type="button" class="history-tab" data-filter="prompt">Prompt to Code</button>
                 <button type="button" class="history-tab" data-filter="file">Files</button>
             </div>
-            <input type="text" id="history-search" class="settings-input history-search" placeholder="Search by language, file, or prompt...">
+            <input type="text" id="history-search" class="settings-input history-search"
+                placeholder="Search by language, file, or prompt...">
         </div>
 
         <!-- History Cards List -->
@@ -115,7 +147,8 @@
                         <button type="button" class="tool-btn history-del-btn">Delete</button>
                     </div>
                 </div>
-                <pre class="history-snippet">def binary_search(arr, target): ...  →  int binary_search(vector&lt;int&gt;&amp; arr, int target) { ... }</pre>
+                <pre
+                    class="history-snippet">def binary_search(arr, target): ...  →  int binary_search(vector&lt;int&gt;&amp; arr, int target) { ... }</pre>
             </article>
 
             <article class="history-card" data-type="ide">
@@ -235,7 +268,7 @@
 
             search.addEventListener('input', applyFilters);
 
-            list.addEventListener('click', (e) => {
+            list.addEventListener('click', async (e) => {
                 const card = e.target.closest('.history-card');
                 if (!card) return;
                 if (e.target.closest('.history-copy-btn')) {
@@ -243,16 +276,34 @@
                     navigator.clipboard && navigator.clipboard.writeText(text);
                     if (window.CodeMorphUI) window.CodeMorphUI.showToast('Copied snippet to clipboard!', 'success');
                 } else if (e.target.closest('.history-del-btn')) {
+                    const ok = window.CodeMorphUI && window.CodeMorphUI.confirmAction
+                        ? await window.CodeMorphUI.confirmAction({
+                            title: 'Delete History Entry',
+                            message: 'Remove this item from your history log?',
+                            confirmText: 'Delete'
+                        })
+                        : true;
+                    if (!ok) return;
                     card.remove();
                     if (window.CodeMorphUI) window.CodeMorphUI.showToast('History entry removed.', 'info');
                 }
             });
 
-            document.getElementById('clear-history-btn').addEventListener('click', () => {
+            document.getElementById('clear-history-btn').addEventListener('click', async () => {
+                if (!list.querySelector('.history-card')) return;
+                const ok = window.CodeMorphUI && window.CodeMorphUI.confirmAction
+                    ? await window.CodeMorphUI.confirmAction({
+                        title: 'Clear All History',
+                        message: 'Are you sure you want to clear all activity history entries?',
+                        confirmText: 'Clear All'
+                    })
+                    : true;
+                if (!ok) return;
                 list.innerHTML = '';
                 if (window.CodeMorphUI) window.CodeMorphUI.showToast('All history cleared.', 'info');
             });
         });
     </script>
 </body>
+
 </html>
