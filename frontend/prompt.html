@@ -86,7 +86,7 @@
             </div>
         </div>
 
-        <!-- AI Stage -->
+        <!-- AI Stage (Demo Conversation + 3 Suggested AI Prompts UI) -->
         <div class="ai-stage">
             <div class="ai-welcome">
                 <div class="ai-welcome-badge">
@@ -94,6 +94,59 @@
                 </div>
                 <h2 class="ai-welcome-title">What code should we generate?</h2>
                 <p class="ai-welcome-desc">Describe a function, algorithm, or program in plain English and get ready-to-use code.</p>
+            </div>
+
+            <!-- Demo Prompt to Code Preview -->
+            <div class="ai-demo-thread">
+                <div class="ai-demo-user">Write a binary search function in Python with edge-case handling.</div>
+
+                <div class="ai-demo-reply" data-lang="python">
+                    <div class="ai-demo-reply-head">
+                        <div class="history-meta-left">
+                            <span class="history-type-badge type-ide">Python</span>
+                            <span class="history-title">Generated Solution (Demo Preview)</span>
+                        </div>
+                        <div class="history-meta-right">
+                            <button type="button" class="tool-btn prompt-copy-btn">Copy</button>
+                            <a href="ide.html" class="tool-btn prompt-ide-btn">Open in IDE</a>
+                        </div>
+                    </div>
+                    <pre class="ai-demo-code">def binary_search(arr, target):
+    if not arr:
+        return -1
+    left, right = 0, len(arr) - 1
+    while left &lt;= right:
+        mid = (left + right) // 2
+        if arr[mid] == target:
+            return mid
+        elif arr[mid] &lt; target:
+            left = mid + 1
+        else:
+            right = mid - 1
+    return -1</pre>
+                </div>
+            </div>
+
+            <!-- 3 Suggested AI Conversion / Generation Prompts -->
+            <div class="ai-suggestions-wrap">
+                <span class="ai-suggestions-label">3 Suggested AI Prompts</span>
+                <div class="ai-suggestions-grid">
+                    <button type="button" class="ai-suggestion-card" data-lang="python" data-prompt="Convert a recursive Fibonacci function into an optimized dynamic programming version in Python">
+                        <span class="history-type-badge type-conversion">Python • Optimization</span>
+                        <span class="ai-sug-title">Optimize Fibonacci (DP)</span>
+                        <span class="ai-sug-desc">Convert recursion into memoized O(n) Python code.</span>
+                    </button>
+                    <button type="button" class="ai-suggestion-card" data-lang="cpp" data-prompt="Implement merge sort in C++ using std::vector with clean comments">
+                        <span class="history-type-badge type-ide">C++ • Algorithm</span>
+                        <span class="ai-sug-title">Merge Sort for Vectors</span>
+                        <span class="ai-sug-desc">Divide-and-conquer C++ sort with edge-case guards.</span>
+                    </button>
+                    <button type="button" class="ai-suggestion-card" data-lang="javascript" data-prompt="Write a reusable async debounce utility function in JavaScript">
+                        <span class="history-type-badge type-prompt">JavaScript • Utility</span>
+                        <span class="ai-sug-title">Async Debounce Helper</span>
+                        <span class="ai-sug-desc">Clean ES6 debounce wrapper for search inputs.</span>
+                    </button>
+                </div>
             </div>
         </div>
 
@@ -132,5 +185,129 @@
     <div id="toast" class="toast hidden"></div>
 
     <script src="ui.js"></script>
+    <script>
+        document.addEventListener('DOMContentLoaded', () => {
+            const promptInput = document.getElementById('prompt-input');
+            const promptLang = document.getElementById('prompt-lang');
+            const generateBtn = document.getElementById('generate-btn');
+            const thread = document.querySelector('.ai-demo-thread');
+            const stage = document.querySelector('.ai-stage');
+
+            const langNames = {
+                python: 'Python',
+                cpp: 'C++',
+                c: 'C',
+                java: 'Java',
+                javascript: 'JavaScript'
+            };
+
+            function buildDemoCode(prompt, lang) {
+                const p = prompt.toLowerCase();
+                if (p.includes('fibonacci')) {
+                    return `def fibonacci_dp(n, memo=None):\n    if memo is None:\n        memo = {}\n    if n <= 1:\n        return n\n    if n not in memo:\n        memo[n] = fibonacci_dp(n - 1, memo) + fibonacci_dp(n - 2, memo)\n    return memo[n]\n\nprint(fibonacci_dp(10))`;
+                }
+                if (p.includes('merge sort') || (lang === 'cpp' && p.includes('sort'))) {
+                    return `#include <iostream>\n#include <vector>\nusing namespace std;\n\nvoid mergeVec(vector<int>& a, int l, int m, int r) {\n    vector<int> left(a.begin() + l, a.begin() + m + 1);\n    vector<int> right(a.begin() + m + 1, a.begin() + r + 1);\n    size_t i = 0, j = 0;\n    int k = l;\n    while (i < left.size() && j < right.size())\n        a[k++] = (left[i] <= right[j]) ? left[i++] : right[j++];\n    while (i < left.size()) a[k++] = left[i++];\n    while (j < right.size()) a[k++] = right[j++];\n}`;
+                }
+                if (p.includes('debounce')) {
+                    return `function debounce(fn, delay = 300) {\n  let timer;\n  return async (...args) => {\n    clearTimeout(timer);\n    return new Promise((resolve) => {\n      timer = setTimeout(async () => resolve(await fn(...args)), delay);\n    });\n  };\n}`;
+                }
+
+                const templates = {
+                    python: `# Generated for: ${prompt}\ndef solve():\n    print("CodeMorph AI output ready")\n\nsolve()`,
+                    cpp: `// Generated for: ${prompt}\n#include <iostream>\nusing namespace std;\n\nint main() {\n    cout << "CodeMorph AI output ready" << endl;\n    return 0;\n}`,
+                    c: `// Generated for: ${prompt}\n#include <stdio.h>\n\nint main() {\n    printf("CodeMorph AI output ready\\n");\n    return 0;\n}`,
+                    java: `// Generated for: ${prompt}\npublic class Main {\n    public static void main(String[] args) {\n        System.out.println("CodeMorph AI output ready");\n    }\n}`,
+                    javascript: `// Generated for: ${prompt}\nfunction solve() {\n  console.log("CodeMorph AI output ready");\n}\n\nsolve();`
+                };
+                return templates[lang] || templates.python;
+            }
+
+            function appendGeneratedTurn() {
+                if (generateBtn.disabled) return;
+                const promptText = promptInput.value.trim();
+                if (!promptText) {
+                    if (window.CodeMorphUI) window.CodeMorphUI.showToast('Please enter a prompt first.', 'warning');
+                    promptInput.focus();
+                    return;
+                }
+
+                const lang = promptLang.value;
+                const code = buildDemoCode(promptText, lang);
+
+                const userBubble = document.createElement('div');
+                userBubble.className = 'ai-demo-user';
+                userBubble.textContent = promptText;
+
+                const thinking = document.createElement('div');
+                thinking.className = 'ai-thinking-card';
+                thinking.innerHTML = `<span class="ai-dots"><span></span><span></span><span></span></span><span>Generating ${langNames[lang] || lang} code...</span>`;
+
+                thread.appendChild(userBubble);
+                thread.appendChild(thinking);
+                promptInput.value = '';
+                generateBtn.disabled = true;
+                const origBtnHtml = generateBtn.innerHTML;
+                generateBtn.innerHTML = '<span>Generating...</span>';
+                stage.scrollTo({ top: stage.scrollHeight, behavior: 'smooth' });
+
+                setTimeout(() => {
+                    const replyCard = document.createElement('div');
+                    replyCard.className = 'ai-demo-reply';
+                    replyCard.dataset.lang = lang;
+                    replyCard.innerHTML = `
+                        <div class="ai-demo-reply-head">
+                            <div class="history-meta-left">
+                                <span class="history-type-badge type-ide">${langNames[lang] || lang}</span>
+                                <span class="history-title">Generated Solution (UI Preview)</span>
+                            </div>
+                            <div class="history-meta-right">
+                                <button type="button" class="tool-btn prompt-copy-btn">Copy</button>
+                                <a href="ide.html" class="tool-btn prompt-ide-btn">Open in IDE</a>
+                            </div>
+                        </div>
+                        <pre class="ai-demo-code"></pre>
+                    `;
+                    replyCard.querySelector('.ai-demo-code').textContent = code;
+
+                    thinking.replaceWith(replyCard);
+                    generateBtn.disabled = false;
+                    generateBtn.innerHTML = origBtnHtml;
+                    stage.scrollTo({ top: stage.scrollHeight, behavior: 'smooth' });
+                    if (window.CodeMorphUI) window.CodeMorphUI.showToast(`Generated ${langNames[lang] || lang} snippet!`, 'success');
+                }, 550);
+            }
+
+            generateBtn.addEventListener('click', appendGeneratedTurn);
+            promptInput.addEventListener('keydown', (e) => {
+                if (e.key === 'Enter' && !e.shiftKey) {
+                    e.preventDefault();
+                    appendGeneratedTurn();
+                }
+            });
+
+            document.querySelectorAll('.ai-suggestion-card').forEach(card => {
+                card.addEventListener('click', () => {
+                    promptInput.value = card.dataset.prompt || '';
+                    if (card.dataset.lang) promptLang.value = card.dataset.lang;
+                    promptInput.focus();
+                });
+            });
+
+            thread.addEventListener('click', (e) => {
+                const reply = e.target.closest('.ai-demo-reply');
+                if (!reply) return;
+                const code = reply.querySelector('.ai-demo-code').textContent;
+                const lang = reply.dataset.lang || 'python';
+
+                if (e.target.closest('.prompt-copy-btn')) {
+                    navigator.clipboard && navigator.clipboard.writeText(code);
+                    if (window.CodeMorphUI) window.CodeMorphUI.showToast('Copied code to clipboard!', 'success');
+                } else if (e.target.closest('.prompt-ide-btn')) {
+                    sessionStorage.setItem('codemorph_ide_transfer', JSON.stringify({ code, lang }));
+                }
+            });
+        });
+    </script>
 </body>
 </html>

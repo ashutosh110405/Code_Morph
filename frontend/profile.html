@@ -204,7 +204,7 @@
                         </div>
                         <div class="settings-field">
                             <label for="setting-email" class="settings-label">Email Address</label>
-                            <input type="email" id="setting-email" class="settings-input" placeholder="name@company.com" required>
+                            <input type="email" id="setting-email" class="settings-input" readonly aria-readonly="true" title="Email cannot be changed here">
                         </div>
                         <div class="settings-field">
                             <label for="setting-bio" class="settings-label">Role / Bio</label>
@@ -285,13 +285,15 @@
             }
 
             const savedUser = JSON.parse(localStorage.getItem('codemorph_user') || 'null') || {
-                isLoggedIn: true,
-                name: 'Ashutosh Uttekar',
-                email: 'ashutosh110405@gmail.com',
-                bio: 'Developer • CodeMorph Studio',
-                initials: 'AU'
+                isLoggedIn: false,
+                name: 'Guest User',
+                email: 'Not signed in',
+                bio: 'Sign in to sync your CodeMorph workspace',
+                initials: 'GU'
             };
             renderUser(savedUser);
+            const signoutBtn = document.getElementById('signout-link');
+            if (signoutBtn) signoutBtn.textContent = savedUser.isLoggedIn ? 'Logout' : 'Sign In';
 
             // Theme toggle state
             function syncThemeButtons(theme) {
@@ -331,10 +333,6 @@
                     v.showFieldError(el, 'Use 2–50 letters only (no numbers).');
                     return false;
                 }
-                if (el === settingEmail && !v.isValidEmail(val)) {
-                    v.showFieldError(el, 'Enter a valid email with @ and domain.');
-                    return false;
-                }
                 if (el === settingBio && !v.isValidBio(val)) {
                     v.showFieldError(el, 'Role / Bio must be 2–120 characters.');
                     return false;
@@ -342,14 +340,15 @@
                 return true;
             }
 
-            [settingName, settingEmail, settingBio].forEach(el => {
+            [settingName, settingBio].forEach(el => {
                 el.addEventListener('input', () => validateProfileField(el));
                 el.addEventListener('blur', () => validateProfileField(el));
             });
 
-            document.getElementById('profile-settings-form').addEventListener('submit', (e) => {
+            let currentUser = { ...savedUser };
+            document.getElementById('profile-settings-form').addEventListener('submit', async (e) => {
                 e.preventDefault();
-                const fields = [settingName, settingEmail, settingBio];
+                const fields = [settingName, settingBio];
                 const firstInvalid = fields.find(el => !validateProfileField(el));
 
                 if (firstInvalid || !settingFontSize.value) {
@@ -359,8 +358,20 @@
                 }
 
                 const name = settingName.value.trim();
-                const email = settingEmail.value.trim();
+                const email = currentUser.email || 'ashutosh110405@gmail.com';
                 const bio = settingBio.value.trim();
+
+                if (name !== currentUser.name) {
+                    const ok = window.CodeMorphUI && window.CodeMorphUI.confirmAction
+                        ? await window.CodeMorphUI.confirmAction({
+                            title: 'Confirm Name Change',
+                            message: `Change your display name from "${currentUser.name}" to "${name}"?`,
+                            confirmText: 'Save Name',
+                            danger: false
+                        })
+                        : true;
+                    if (!ok) return;
+                }
 
                 const parts = name.split(/\s+/);
                 const initials = parts.length > 1
@@ -368,13 +379,14 @@
                     : name.slice(0, 2).toUpperCase();
 
                 const updatedUser = {
-                    ...savedUser,
+                    ...currentUser,
                     isLoggedIn: true,
                     name,
                     email,
                     bio,
                     initials
                 };
+                currentUser = updatedUser;
                 localStorage.setItem('codemorph_user', JSON.stringify(updatedUser));
                 localStorage.setItem('codemorph_prefs', JSON.stringify({
                     fontSize: settingFontSize.value
@@ -395,8 +407,19 @@
                 });
             });
 
-            document.getElementById('signout-link').addEventListener('click', () => {
+            document.getElementById('signout-link').addEventListener('click', async (e) => {
+                if (!currentUser.isLoggedIn) return;
+                e.preventDefault();
+                const ok = window.CodeMorphUI && window.CodeMorphUI.confirmAction
+                    ? await window.CodeMorphUI.confirmAction({
+                        title: 'Logout',
+                        message: 'Are you sure you want to log out of your CodeMorph session?',
+                        confirmText: 'Logout'
+                    })
+                    : true;
+                if (!ok) return;
                 localStorage.removeItem('codemorph_user');
+                window.location.href = 'auth.html';
             });
         });
     </script>
