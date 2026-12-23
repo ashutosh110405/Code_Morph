@@ -459,6 +459,13 @@ document.addEventListener('DOMContentLoaded', () => {
                 : true;
             if (!ok) return;
             row.role = nextRole;
+            const api = window.CodeMorphAPI;
+            if (api && api.isBackendAvailable() && api.getToken()) {
+                await api.request(`/api/admin/users/${id}/role`, {
+                    method: 'PATCH',
+                    body: JSON.stringify({ role: nextRole })
+                });
+            }
             saveDB();
             refreshAll();
             showToast(`${row.username} role changed to ${row.role}.`, 'success');
@@ -473,6 +480,10 @@ document.addEventListener('DOMContentLoaded', () => {
                 })
                 : true;
             if (!ok) return;
+            const api = window.CodeMorphAPI;
+            if (tbl.core && api && api.isBackendAvailable() && api.getToken()) {
+                await api.request(`/api/admin/tables/${encodeURIComponent(activeTable)}/rows/${id}`, { method: 'DELETE' });
+            }
             tbl.rows = tbl.rows.filter(r => r.id !== id);
             selectedIds.delete(id);
             saveDB();
@@ -494,6 +505,12 @@ document.addEventListener('DOMContentLoaded', () => {
         if (!ok) return;
         const tbl = db[activeTable];
         const count = selectedIds.size;
+        const api = window.CodeMorphAPI;
+        if (tbl.core && api && api.isBackendAvailable() && api.getToken()) {
+            for (const id of selectedIds) {
+                await api.request(`/api/admin/tables/${encodeURIComponent(activeTable)}/rows/${id}`, { method: 'DELETE' });
+            }
+        }
         tbl.rows = tbl.rows.filter(r => !selectedIds.has(r.id));
         selectedIds.clear();
         saveDB();
@@ -501,11 +518,20 @@ document.addEventListener('DOMContentLoaded', () => {
         showToast(`Deleted ${count} selected record(s).`, 'info');
     });
 
-    function bulkSetRole(nextRole) {
+    async function bulkSetRole(nextRole) {
         if (activeTable !== 'USERS' || selectedIds.size === 0) return;
+        const api = window.CodeMorphAPI;
         db.USERS.rows.forEach(r => {
             if (selectedIds.has(r.id)) r.role = nextRole;
         });
+        if (api && api.isBackendAvailable() && api.getToken()) {
+            for (const id of selectedIds) {
+                await api.request(`/api/admin/users/${id}/role`, {
+                    method: 'PATCH',
+                    body: JSON.stringify({ role: nextRole })
+                });
+            }
+        }
         saveDB();
         refreshAll();
         showToast(`Updated selected users to role: ${nextRole}.`, 'success');
@@ -554,7 +580,7 @@ document.addEventListener('DOMContentLoaded', () => {
     document.getElementById('admin-add-row-btn').addEventListener('click', () => openRecordModal(null));
     document.getElementById('close-record-modal').addEventListener('click', () => recordModal.classList.add('hidden'));
 
-    recordForm.addEventListener('submit', (e) => {
+    recordForm.addEventListener('submit', async (e) => {
         e.preventDefault();
         const tbl = db[activeTable];
         const editableCols = tbl.columns.filter(c => !c.pk);
@@ -587,7 +613,21 @@ document.addEventListener('DOMContentLoaded', () => {
             if (idx > -1) tbl.rows[idx] = { ...tbl.rows[idx], ...payload };
             showToast(`Updated ${activeTable} #${editingRowId}.`, 'success');
         } else {
-            const nextId = tbl.rows.reduce((max, r) => Math.max(max, Number(r.id) || 0), 0) + 1;
+            let nextId = tbl.rows.reduce((max, r) => Math.max(max, Number(r.id) || 0), 0) + 1;
+            const api = window.CodeMorphAPI;
+            if (tbl.core && api && api.isBackendAvailable() && api.getToken()) {
+                const res = await api.request(`/api/admin/tables/${encodeURIComponent(activeTable)}/rows`, {
+                    method: 'POST',
+                    body: JSON.stringify(payload)
+                });
+                if (!res.offline) {
+                    if (!res.ok) {
+                        showToast(res.data?.error || 'Could not insert record.', 'error');
+                        return;
+                    }
+                    if (res.data?.id) nextId = res.data.id;
+                }
+            }
             tbl.rows.unshift({ id: nextId, ...payload });
             showToast(`Added record #${nextId} to ${activeTable}.`, 'success');
         }
@@ -769,4 +809,19 @@ document.addEventListener('DOMContentLoaded', () => {
     });
 
     refreshAll();
+
+    (async () => {
+        const api = window.CodeMorphAPI;
+        if (!api || !api.isBackendAvailable() || !api.getToken()) return;
+        const res = await api.request('/api/admin/tables');
+        if (!res.offline && res.ok && res.data?.tables) {
+            Object.entries(res.data.tables).forEach(([tblKey, rows]) => {
+                if (db[tblKey] && Array.isArray(rows)) {
+                    db[tblKey].rows = rows;
+                }
+            });
+            saveDB();
+            refreshAll();
+        }
+    })();
 });
