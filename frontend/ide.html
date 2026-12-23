@@ -169,13 +169,18 @@
                 </div>
 
                 <div class="ide-console-body" id="ide-console">
-                    <div class="console-line console-muted">CodeMorph Terminal v1.0 — Frontend Sandbox</div>
-                    <div class="console-line console-muted">Click "Run" or type "help" / "run" below.</div>
+                    <div class="console-line console-muted">CodeMorph Terminal v2.0 — Cloud Sandbox + Stdin</div>
+                    <div class="console-line console-muted">Click "Run", enter values in stdin/terminal if code reads input, or type "help".</div>
+                </div>
+
+                <div class="terminal-stdin-bar">
+                    <span class="terminal-stdin-label">stdin</span>
+                    <textarea id="ide-stdin" class="terminal-stdin-input" rows="2" placeholder="Program input values (one per line for input(), scanf, cin, Scanner)..." spellcheck="false"></textarea>
                 </div>
 
                 <div class="terminal-input-row">
-                    <span class="terminal-prompt-prefix">codemorph@ide:~$</span>
-                    <input type="text" id="terminal-cmd-input" class="terminal-cmd-input" placeholder="Type command (run, help, ls, clear)..." autocomplete="off" spellcheck="false">
+                    <span class="terminal-prompt-prefix" id="terminal-prompt-prefix">codemorph@ide:~$</span>
+                    <input type="text" id="terminal-cmd-input" class="terminal-cmd-input" placeholder="Type command (run, help, ls, clear) or input value..." autocomplete="off" spellcheck="false">
                 </div>
 
                 <div class="editor-footer">
