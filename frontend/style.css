@@ -2646,6 +2646,36 @@ body,
     color: var(--status-input-text);
     border-color: var(--status-input-border);
 }
+.terminal-stdin-bar {
+    display: flex;
+    align-items: flex-start;
+    gap: 8px;
+    padding: 6px 14px;
+    background-color: var(--bg-body);
+    border-top: 1px solid var(--border-color);
+    font-family: 'Fira Code', Consolas, 'Courier New', monospace;
+    font-size: 12px;
+}
+.terminal-stdin-label {
+    color: var(--text-muted);
+    font-weight: 700;
+    padding-top: 3px;
+    user-select: none;
+    white-space: nowrap;
+}
+.terminal-stdin-input {
+    flex: 1;
+    border: none;
+    outline: none;
+    resize: vertical;
+    min-height: 22px;
+    max-height: 76px;
+    background: transparent;
+    color: var(--text-main);
+    font-family: inherit;
+    font-size: 12px;
+    line-height: 1.45;
+}
 .terminal-input-row {
     display: flex;
     align-items: center;
