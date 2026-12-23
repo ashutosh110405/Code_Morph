@@ -378,13 +378,35 @@
                     ? (parts[0][0] + parts[parts.length - 1][0]).toUpperCase()
                     : name.slice(0, 2).toUpperCase();
 
+                let serverUser = null;
+                const api = window.CodeMorphAPI;
+                if (api && api.isBackendAvailable() && api.getToken()) {
+                    const res = await api.request('/api/profile', {
+                        method: 'PUT',
+                        body: JSON.stringify({
+                            name,
+                            bio,
+                            theme: document.documentElement.getAttribute('data-theme') || 'light',
+                            fontSize: settingFontSize.value
+                        })
+                    });
+                    if (!res.offline) {
+                        if (!res.ok) {
+                            showToast(res.data?.error || 'Failed to update profile.', 'error');
+                            return;
+                        }
+                        serverUser = res.data?.user || null;
+                    }
+                }
+
                 const updatedUser = {
                     ...currentUser,
+                    ...(serverUser || {}),
                     isLoggedIn: true,
-                    name,
-                    email,
-                    bio,
-                    initials
+                    name: serverUser ? serverUser.name : name,
+                    email: serverUser ? serverUser.email : email,
+                    bio: serverUser ? serverUser.bio : bio,
+                    initials: serverUser ? serverUser.initials : initials
                 };
                 currentUser = updatedUser;
                 localStorage.setItem('codemorph_user', JSON.stringify(updatedUser));
@@ -402,9 +424,9 @@
 
             document.getElementById('copy-email-btn').addEventListener('click', () => {
                 const emailText = document.getElementById('profile-email').textContent;
-                navigator.clipboard.writeText(emailText).then(() => {
-                    showToast('Email copied to clipboard!', 'success');
-                });
+                if (window.CodeMorphUI && window.CodeMorphUI.copyToClipboard) {
+                    window.CodeMorphUI.copyToClipboard(emailText, 'Email copied to clipboard!');
+                }
             });
 
             document.getElementById('signout-link').addEventListener('click', async (e) => {
@@ -419,6 +441,7 @@
                     : true;
                 if (!ok) return;
                 localStorage.removeItem('codemorph_user');
+                localStorage.removeItem('codemorph_token');
                 window.location.href = 'auth.html';
             });
         });
