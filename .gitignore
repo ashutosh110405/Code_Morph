@@ -1,1 +1,36 @@
+# Secrets & Environment Files (never commit)
+.env
+.env.*
+backend/.env
+backend/.env.*
+!.env.example
+!backend/.env.example
+
+# Local Databases & Backups
+*.db
+*.sqlite
+*.sqlite3
+backend/*.db
+*.sql.bak
+
+# Python Cache & Virtual Environments
+__pycache__/
+*.py[cod]
+*$py.class
+*.egg-info/
+.Python
+.venv/
+venv/
+env/
+.pytest_cache/
+instance/
+
+# Project Design Exports (local only)
 figma-exports/
+
+# Logs, Temp, & OS / Editor Files
+*.log
+.DS_Store
+Thumbs.db
+.vscode/
+.idea/
