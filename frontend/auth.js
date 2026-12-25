@@ -45,11 +45,14 @@ document.addEventListener('DOMContentLoaded', () => {
         return parts.length > 1 ? (parts[0][0] + parts[parts.length - 1][0]).toUpperCase() : name.slice(0, 2).toUpperCase();
     }
 
-    function saveSession(acc) {
+    function saveSession(acc, token) {
+        if (token && window.CodeMorphAPI) window.CodeMorphAPI.setToken(token);
         localStorage.setItem(USER_KEY, JSON.stringify({
             isLoggedIn: true,
+            id: acc.id || null,
             name: acc.name,
             email: acc.email,
+            role: acc.role || 'Developer',
             bio: acc.bio || 'Developer • CodeMorph Studio',
             initials: acc.initials || getInitials(acc.name)
         }));
@@ -107,7 +110,7 @@ document.addEventListener('DOMContentLoaded', () => {
         .forEach(el => el.addEventListener(el.type === 'checkbox' ? 'change' : 'input', () => v.clearFieldError(el)));
 
     if (loginForm) {
-        loginForm.addEventListener('submit', (e) => {
+        loginForm.addEventListener('submit', async (e) => {
             e.preventDefault();
             const email = loginEmailInput.value.trim();
             const password = loginPasswordInput.value;
@@ -120,6 +123,32 @@ document.addEventListener('DOMContentLoaded', () => {
             else if (password.length < 6) { v.showFieldError(loginPasswordInput, 'Minimum 6 characters required.'); bad = bad || loginPasswordInput; }
             if (bad) { bad.focus(); showToast('Please fix highlighted fields.', 'error'); return; }
 
+            const api = window.CodeMorphAPI;
+            if (api && api.isBackendAvailable()) {
+                const res = await api.request('/api/auth/login', {
+                    method: 'POST',
+                    body: JSON.stringify({ email, password })
+                });
+                if (!res.offline) {
+                    if (res.ok && res.data?.user) {
+                        saveSession(res.data.user, res.data.token);
+                        showToast(`Welcome back, ${res.data.user.name}!`, 'success');
+                        setTimeout(() => { window.location.href = 'index.html'; }, 500);
+                        return;
+                    }
+                    const msg = res.data?.error || 'Invalid credentials.';
+                    if (res.status === 404) {
+                        v.showFieldError(loginEmailInput, msg);
+                        loginEmailInput.focus();
+                    } else {
+                        v.showFieldError(loginPasswordInput, msg);
+                        loginPasswordInput.focus();
+                    }
+                    showToast(msg, 'error');
+                    return;
+                }
+            }
+
             const acc = getAccounts().find(a => a.email.toLowerCase() === email.toLowerCase());
             if (!acc) { v.showFieldError(loginEmailInput, 'Account not found. Create an account first.'); loginEmailInput.focus(); showToast('Account not found.', 'error'); return; }
             if (acc.password !== password) { v.showFieldError(loginPasswordInput, 'Incorrect password.'); loginPasswordInput.focus(); showToast('Incorrect password.', 'error'); return; }
@@ -131,7 +160,7 @@ document.addEventListener('DOMContentLoaded', () => {
     }
 
     if (signupForm) {
-        signupForm.addEventListener('submit', (e) => {
+        signupForm.addEventListener('submit', async (e) => {
             e.preventDefault();
             const name = signupNameInput.value.trim();
             const email = signupEmailInput.value.trim();
@@ -150,6 +179,29 @@ document.addEventListener('DOMContentLoaded', () => {
             if (!confirm || password !== confirm) { v.showFieldError(signupConfirmPasswordInput, confirm ? 'Passwords do not match.' : 'Confirm your password.'); bad = bad || signupConfirmPasswordInput; }
             if (!terms) { v.showFieldError(signupTermsInput, 'Accept Terms & Privacy Policy.'); bad = bad || signupTermsInput; }
             if (bad) { bad.focus(); showToast('Please fix all required fields.', 'error'); return; }
+
+            const api = window.CodeMorphAPI;
+            if (api && api.isBackendAvailable()) {
+                const res = await api.request('/api/auth/signup', {
+                    method: 'POST',
+                    body: JSON.stringify({ name, email, password, confirmPassword: confirm, terms: Boolean(terms) })
+                });
+                if (!res.offline) {
+                    if (res.ok && res.data?.user) {
+                        saveSession(res.data.user, res.data.token);
+                        showToast(`Account created! Welcome, ${res.data.user.name}!`, 'success');
+                        setTimeout(() => { window.location.href = 'index.html'; }, 500);
+                        return;
+                    }
+                    const msg = res.data?.error || 'Could not create account.';
+                    if (res.status === 409) {
+                        v.showFieldError(signupEmailInput, msg);
+                        signupEmailInput.focus();
+                    }
+                    showToast(msg, res.status === 409 ? 'warning' : 'error');
+                    return;
+                }
+            }
 
             const accounts = getAccounts();
             if (accounts.some(a => a.email.toLowerCase() === email.toLowerCase())) {

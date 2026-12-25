@@ -223,7 +223,28 @@
                 return templates[lang] || templates.python;
             }
 
-            function appendGeneratedTurn() {
+            function renderReplyCard(thinking, lang, code, subtitle) {
+                const replyCard = document.createElement('div');
+                replyCard.className = 'ai-demo-reply';
+                replyCard.dataset.lang = lang;
+                replyCard.innerHTML = `
+                    <div class="ai-demo-reply-head">
+                        <div class="history-meta-left">
+                            <span class="history-type-badge type-ide">${langNames[lang] || lang}</span>
+                            <span class="history-title">${subtitle}</span>
+                        </div>
+                        <div class="history-meta-right">
+                            <button type="button" class="tool-btn prompt-copy-btn">Copy</button>
+                            <a href="ide.html" class="tool-btn prompt-ide-btn">Open in IDE</a>
+                        </div>
+                    </div>
+                    <pre class="ai-demo-code"></pre>
+                `;
+                replyCard.querySelector('.ai-demo-code').textContent = code;
+                thinking.replaceWith(replyCard);
+            }
+
+            async function appendGeneratedTurn() {
                 if (generateBtn.disabled) return;
                 const promptText = promptInput.value.trim();
                 if (!promptText) {
@@ -233,8 +254,6 @@
                 }
 
                 const lang = promptLang.value;
-                const code = buildDemoCode(promptText, lang);
-
                 const userBubble = document.createElement('div');
                 userBubble.className = 'ai-demo-user';
                 userBubble.textContent = promptText;
@@ -251,26 +270,32 @@
                 generateBtn.innerHTML = '<span>Generating...</span>';
                 stage.scrollTo({ top: stage.scrollHeight, behavior: 'smooth' });
 
-                setTimeout(() => {
-                    const replyCard = document.createElement('div');
-                    replyCard.className = 'ai-demo-reply';
-                    replyCard.dataset.lang = lang;
-                    replyCard.innerHTML = `
-                        <div class="ai-demo-reply-head">
-                            <div class="history-meta-left">
-                                <span class="history-type-badge type-ide">${langNames[lang] || lang}</span>
-                                <span class="history-title">Generated Solution (UI Preview)</span>
-                            </div>
-                            <div class="history-meta-right">
-                                <button type="button" class="tool-btn prompt-copy-btn">Copy</button>
-                                <a href="ide.html" class="tool-btn prompt-ide-btn">Open in IDE</a>
-                            </div>
-                        </div>
-                        <pre class="ai-demo-code"></pre>
-                    `;
-                    replyCard.querySelector('.ai-demo-code').textContent = code;
+                const api = window.CodeMorphAPI;
+                if (api && api.isBackendAvailable()) {
+                    const res = await api.request('/api/prompt', {
+                        method: 'POST',
+                        body: JSON.stringify({ prompt: promptText, targetLanguage: lang })
+                    });
+                    if (!res.offline) {
+                        generateBtn.disabled = false;
+                        generateBtn.innerHTML = origBtnHtml;
+                        if (res.ok && res.data?.code) {
+                            const label = res.data.engine === 'gemini-api' ? 'Generated via Gemini AI' : 'Generated Solution';
+                            renderReplyCard(thinking, lang, res.data.code, label);
+                            stage.scrollTo({ top: stage.scrollHeight, behavior: 'smooth' });
+                            if (window.CodeMorphUI) window.CodeMorphUI.showToast(`Generated ${langNames[lang] || lang} code!`, 'success');
+                            return;
+                        }
+                        thinking.remove();
+                        promptInput.value = promptText;
+                        if (window.CodeMorphUI) window.CodeMorphUI.showToast(res.data?.error || 'Could not generate code.', 'error');
+                        return;
+                    }
+                }
 
-                    thinking.replaceWith(replyCard);
+                const code = buildDemoCode(promptText, lang);
+                setTimeout(() => {
+                    renderReplyCard(thinking, lang, code, 'Generated Solution (UI Preview)');
                     generateBtn.disabled = false;
                     generateBtn.innerHTML = origBtnHtml;
                     stage.scrollTo({ top: stage.scrollHeight, behavior: 'smooth' });
@@ -301,8 +326,9 @@
                 const lang = reply.dataset.lang || 'python';
 
                 if (e.target.closest('.prompt-copy-btn')) {
-                    navigator.clipboard && navigator.clipboard.writeText(code);
-                    if (window.CodeMorphUI) window.CodeMorphUI.showToast('Copied code to clipboard!', 'success');
+                    if (window.CodeMorphUI && window.CodeMorphUI.copyToClipboard) {
+                        window.CodeMorphUI.copyToClipboard(code, 'Copied code to clipboard!');
+                    }
                 } else if (e.target.closest('.prompt-ide-btn')) {
                     sessionStorage.setItem('codemorph_ide_transfer', JSON.stringify({ code, lang }));
                 }
