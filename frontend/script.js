@@ -406,7 +406,7 @@ int main() {
         errorPanel.classList.remove('hidden');
     }
 
-    function convertCode(skipErrorCheck = false) {
+    async function convertCode(skipErrorCheck = false) {
         const code = sourceCode.value;
         const fromLang = sourceLang.value;
         const toLang = targetLang.value;
@@ -428,6 +428,60 @@ int main() {
             conversionStatus.textContent = 'Identical Lang';
             conversionStatus.className = 'status-pill status-ready';
             return;
+        }
+
+        const api = window.CodeMorphAPI;
+        if (api && api.isBackendAvailable()) {
+            hideErrorPanel();
+            loadingOverlay.classList.remove('hidden');
+            conversionStatus.textContent = 'Converting...';
+            conversionStatus.className = 'status-pill status-converting';
+            convertBtn.disabled = true;
+
+            const startTime = performance.now();
+            const res = await api.request('/api/convert', {
+                method: 'POST',
+                body: JSON.stringify({
+                    code,
+                    sourceLanguage: fromLang,
+                    targetLanguage: toLang,
+                    preserveComments,
+                    skipErrorCheck
+                })
+            });
+
+            if (!res.offline) {
+                loadingOverlay.classList.add('hidden');
+                convertBtn.disabled = false;
+
+                if (res.status === 422 && res.data?.status === 'errors_found') {
+                    const errs = res.data.errors || [];
+                    showErrorPanel(errs, res.data.fixedCode || code);
+                    conversionStatus.textContent = errs.length ? `Error (Line ${errs[0].line})` : 'Syntax Error';
+                    conversionStatus.className = 'status-pill status-error';
+                    showToast(`Found ${errs.length} error(s) in ${fromLang.toUpperCase()} code — review suggestion or click Auto-Fix & Convert.`, 'error');
+                    return;
+                }
+
+                if (res.ok && typeof res.data?.outputCode === 'string') {
+                    const elapsed = res.data.executionTimeMs || Math.max(12, Math.round(performance.now() - startTime));
+                    targetCode.value = res.data.outputCode;
+                    updateLineNumbers(targetCode, targetGutter);
+                    updateStats(targetCode, targetStats);
+                    conversionStatus.textContent = `Converted (${elapsed}ms)`;
+                    conversionStatus.className = 'status-pill status-converted';
+                    incrementConversionCounter();
+                    showToast(`Converted ${fromLang.toUpperCase()} to ${toLang.toUpperCase()}!`, 'success');
+                    return;
+                }
+
+                conversionStatus.textContent = 'Error';
+                conversionStatus.className = 'status-pill status-error';
+                showToast(res.data?.error || 'Conversion failed.', 'error');
+                return;
+            }
+            loadingOverlay.classList.add('hidden');
+            convertBtn.disabled = false;
         }
 
         if (!skipErrorCheck) {
@@ -568,34 +622,32 @@ int main() {
             showToast('Nothing to copy!', 'warning');
             return;
         }
-        navigator.clipboard.writeText(text).then(() => {
-            showToast(successMsg, 'success');
-        }).catch(() => {
-            const temp = document.createElement('textarea');
-            temp.value = text;
-            document.body.appendChild(temp);
-            temp.select();
-            document.execCommand('copy');
-            document.body.removeChild(temp);
-            showToast(successMsg, 'success');
-        });
+        if (window.CodeMorphUI && window.CodeMorphUI.copyToClipboard) {
+            window.CodeMorphUI.copyToClipboard(text, successMsg);
+            return;
+        }
+        const temp = document.createElement('textarea');
+        temp.value = text;
+        temp.setAttribute('readonly', '');
+        temp.style.position = 'fixed';
+        temp.style.left = '-9999px';
+        document.body.appendChild(temp);
+        temp.select();
+        temp.setSelectionRange(0, text.length);
+        const ok = document.execCommand('copy');
+        document.body.removeChild(temp);
+        showToast(ok ? successMsg : 'Clipboard blocked — press Ctrl+C.', ok ? 'success' : 'warning');
     }
 
     async function pasteFromClipboard() {
-        try {
-            const text = await navigator.clipboard.readText();
-            if (!text) {
-                showToast('Clipboard is empty!', 'warning');
-                return;
-            }
-            sourceCode.value = text;
+        if (window.CodeMorphUI && window.CodeMorphUI.pasteIntoInput) {
+            await window.CodeMorphUI.pasteIntoInput(sourceCode, !sourceCode.value.trim());
             updateLineNumbers(sourceCode, sourceGutter);
             updateStats(sourceCode, sourceStats);
-            showToast('Pasted code from clipboard!', 'success');
-        } catch (err) {
-            sourceCode.focus();
-            showToast('Use Ctrl+V to paste into the editor.', 'info');
+            return;
         }
+        sourceCode.focus();
+        showToast('Use Ctrl+V to paste into the editor.', 'info');
     }
 
     function downloadCodeFile(codeText, lang, prefix, emptyMsg) {

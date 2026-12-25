@@ -84,40 +84,97 @@
     }
 
     // Clipboard Helpers
-    async function writeClipboard(text, successMsg) {
-        if (!text) return;
+    const CLIPBOARD_CACHE_KEY = 'codemorph_clipboard_cache';
+
+    function execCopySync(text) {
+        const active = document.activeElement;
+        const temp = document.createElement('textarea');
+        temp.value = text;
+        temp.setAttribute('readonly', '');
+        temp.style.position = 'fixed';
+        temp.style.top = '0';
+        temp.style.left = '-9999px';
+        temp.style.opacity = '0';
+        document.body.appendChild(temp);
+        temp.focus({ preventScroll: true });
+        temp.select();
+        temp.setSelectionRange(0, text.length);
+        let ok = false;
         try {
-            await navigator.clipboard.writeText(text);
-        } catch {
-            const temp = document.createElement('textarea');
-            temp.value = text;
-            document.body.appendChild(temp);
-            temp.select();
-            document.execCommand('copy');
-            document.body.removeChild(temp);
+            ok = document.execCommand('copy');
+        } catch (_) {
+            ok = false;
         }
-        if (successMsg) showToast(successMsg, 'success');
+        document.body.removeChild(temp);
+        if (active && typeof active.focus === 'function') {
+            active.focus({ preventScroll: true });
+        }
+        return ok;
     }
 
-    async function pasteIntoInput(el) {
-        if (!el || el.readOnly || el.disabled) return;
-        try {
-            const text = await navigator.clipboard.readText();
-            if (!text) {
-                showToast('Clipboard is empty.', 'warning');
-                return;
+    async function writeClipboard(text, successMsg) {
+        if (!text) return false;
+        try { sessionStorage.setItem(CLIPBOARD_CACHE_KEY, text); } catch (_) { }
+
+        const syncOk = execCopySync(text);
+        let apiOk = false;
+        if (window.isSecureContext && navigator.clipboard && navigator.clipboard.writeText) {
+            try {
+                await navigator.clipboard.writeText(text);
+                apiOk = true;
+            } catch (_) {
+                apiOk = false;
             }
+        }
+        if (syncOk || apiOk) {
+            if (successMsg) showToast(successMsg, 'success');
+            return true;
+        }
+        showToast('Clipboard blocked by browser — press Ctrl+C to copy.', 'warning');
+        return false;
+    }
+
+    async function readClipboardText() {
+        if (window.isSecureContext && navigator.clipboard && navigator.clipboard.readText) {
+            try {
+                const text = await navigator.clipboard.readText();
+                if (text) return { text, fromCache: false };
+                return { text: '', empty: true };
+            } catch (_) {
+                // Fall back to internal clipboard cache if browser denied clipboard read
+            }
+        }
+        try {
+            const cached = sessionStorage.getItem(CLIPBOARD_CACHE_KEY) || '';
+            if (cached) return { text: cached, fromCache: true };
+        } catch (_) { }
+        return { text: '', blocked: true };
+    }
+
+    async function pasteIntoInput(el, replaceAll = false) {
+        if (!el || el.readOnly || el.disabled) return;
+        const { text, empty, blocked } = await readClipboardText();
+        if (empty) {
+            showToast('Clipboard is empty.', 'warning');
+            return;
+        }
+        if (blocked || !text) {
+            el.focus();
+            showToast('Browser blocked clipboard paste — press Ctrl+V.', 'info');
+            return;
+        }
+        if (replaceAll) {
+            el.value = text;
+            el.selectionStart = el.selectionEnd = text.length;
+        } else {
             const start = el.selectionStart ?? el.value.length;
             const end = el.selectionEnd ?? el.value.length;
             el.value = el.value.slice(0, start) + text + el.value.slice(end);
             el.selectionStart = el.selectionEnd = start + text.length;
-            el.focus();
-            el.dispatchEvent(new Event('input', { bubbles: true }));
-            showToast('Pasted from clipboard.', 'success');
-        } catch {
-            el.focus();
-            showToast('Use Ctrl+V to paste.', 'info');
         }
+        el.focus();
+        el.dispatchEvent(new Event('input', { bubbles: true }));
+        showToast('Pasted from clipboard!', 'success');
     }
 
     function cutFromInput(el) {
@@ -449,6 +506,7 @@
                 });
                 if (!ok) return;
                 localStorage.removeItem('codemorph_user');
+                localStorage.removeItem('codemorph_token');
                 syncAuthUI();
                 showToast('Logged out successfully.', 'info');
                 setTimeout(() => { window.location.href = 'auth.html'; }, 350);
@@ -513,5 +571,48 @@
         }
     };
 
-    window.CodeMorphUI = { showToast, confirmAction, syncAuthUI, applyTheme, applyPreferences, validators };
+    const TOKEN_KEY = 'codemorph_token';
+    const CodeMorphAPI = {
+        isBackendAvailable() {
+            return window.location.protocol !== 'file:';
+        },
+        getToken() {
+            return localStorage.getItem(TOKEN_KEY) || '';
+        },
+        setToken(token) {
+            if (token) localStorage.setItem(TOKEN_KEY, token);
+            else localStorage.removeItem(TOKEN_KEY);
+        },
+        clearSession() {
+            localStorage.removeItem('codemorph_user');
+            localStorage.removeItem(TOKEN_KEY);
+        },
+        async request(path, options = {}) {
+            if (!this.isBackendAvailable()) {
+                return { ok: false, offline: true, status: 0, data: null };
+            }
+            const headers = { ...(options.headers || {}) };
+            if (!(options.body instanceof FormData) && !headers['Content-Type']) {
+                headers['Content-Type'] = 'application/json';
+            }
+            const token = this.getToken();
+            if (token && !headers.Authorization) {
+                headers.Authorization = `Bearer ${token}`;
+            }
+            try {
+                const res = await fetch(path, { ...options, headers });
+                const contentType = res.headers.get('content-type') || '';
+                const data = contentType.includes('application/json') ? await res.json() : null;
+                if (!data && [404, 405, 501, 502, 503].includes(res.status)) {
+                    return { ok: false, offline: true, status: res.status, data: null };
+                }
+                return { ok: res.ok, offline: false, status: res.status, data };
+            } catch (_) {
+                return { ok: false, offline: true, status: 0, data: null };
+            }
+        }
+    };
+
+    window.CodeMorphUI = { showToast, confirmAction, syncAuthUI, applyTheme, applyPreferences, validators, copyToClipboard: writeClipboard, pasteIntoInput };
+    window.CodeMorphAPI = CodeMorphAPI;
 })();
