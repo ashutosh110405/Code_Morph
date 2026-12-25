@@ -232,7 +232,7 @@
 
     <script src="ui.js"></script>
     <script>
-        document.addEventListener('DOMContentLoaded', () => {
+        document.addEventListener('DOMContentLoaded', async () => {
             const savedUser = JSON.parse(localStorage.getItem('codemorph_user') || 'null');
             if (savedUser) {
                 const n = document.getElementById('sidebar-name');
@@ -248,6 +248,42 @@
             const list = document.getElementById('history-list');
             let activeFilter = 'all';
 
+            function escapeHtml(str) {
+                return String(str ?? '')
+                    .replace(/&/g, '&amp;')
+                    .replace(/</g, '&lt;')
+                    .replace(/>/g, '&gt;');
+            }
+
+            function renderServerItems(items) {
+                const badgeMap = {
+                    conversion: ['type-conversion', 'Conversion'],
+                    ide: ['type-ide', 'Virtual IDE'],
+                    prompt: ['type-prompt', 'Prompt AI'],
+                    file: ['type-file', 'Saved File']
+                };
+                list.innerHTML = items.map(item => {
+                    const [badgeCls, defaultLabel] = badgeMap[item.type] || ['type-conversion', 'Activity'];
+                    const isErr = item.type === 'ide' && String(item.title).includes('error');
+                    return `
+                        <article class="history-card" data-type="${escapeHtml(item.type)}" data-id="${escapeHtml(item.id)}">
+                            <div class="history-card-head">
+                                <div class="history-meta-left">
+                                    <span class="history-type-badge ${isErr ? 'type-error' : badgeCls}">${isErr ? 'IDE Error' : defaultLabel}</span>
+                                    <span class="history-title">${escapeHtml(item.title)}</span>
+                                </div>
+                                <div class="history-meta-right">
+                                    <span class="history-time">${escapeHtml(item.time || '')}</span>
+                                    <button type="button" class="tool-btn history-copy-btn">Copy</button>
+                                    <button type="button" class="tool-btn history-del-btn">Delete</button>
+                                </div>
+                            </div>
+                            <pre class="history-snippet">${escapeHtml(item.snippet || '')}</pre>
+                        </article>
+                    `;
+                }).join('');
+            }
+
             function applyFilters() {
                 const q = (search.value || '').trim().toLowerCase();
                 list.querySelectorAll('.history-card').forEach(card => {
@@ -255,6 +291,14 @@
                     const matchText = !q || card.textContent.toLowerCase().includes(q);
                     card.style.display = matchType && matchText ? '' : 'none';
                 });
+            }
+
+            const api = window.CodeMorphAPI;
+            if (api && api.isBackendAvailable()) {
+                const res = await api.request('/api/history?type=all');
+                if (!res.offline && res.ok && Array.isArray(res.data?.items) && res.data.items.length > 0) {
+                    renderServerItems(res.data.items);
+                }
             }
 
             tabs.forEach(tab => {
@@ -273,8 +317,9 @@
                 if (!card) return;
                 if (e.target.closest('.history-copy-btn')) {
                     const text = card.querySelector('.history-snippet').textContent;
-                    navigator.clipboard && navigator.clipboard.writeText(text);
-                    if (window.CodeMorphUI) window.CodeMorphUI.showToast('Copied snippet to clipboard!', 'success');
+                    if (window.CodeMorphUI && window.CodeMorphUI.copyToClipboard) {
+                        window.CodeMorphUI.copyToClipboard(text, 'Copied snippet to clipboard!');
+                    }
                 } else if (e.target.closest('.history-del-btn')) {
                     const ok = window.CodeMorphUI && window.CodeMorphUI.confirmAction
                         ? await window.CodeMorphUI.confirmAction({
@@ -284,6 +329,9 @@
                         })
                         : true;
                     if (!ok) return;
+                    if (card.dataset.id && api && api.isBackendAvailable() && api.getToken()) {
+                        await api.request(`/api/history/${encodeURIComponent(card.dataset.id)}`, { method: 'DELETE' });
+                    }
                     card.remove();
                     if (window.CodeMorphUI) window.CodeMorphUI.showToast('History entry removed.', 'info');
                 }
@@ -299,6 +347,9 @@
                     })
                     : true;
                 if (!ok) return;
+                if (api && api.isBackendAvailable() && api.getToken()) {
+                    await api.request('/api/history', { method: 'DELETE' });
+                }
                 list.innerHTML = '';
                 if (window.CodeMorphUI) window.CodeMorphUI.showToast('All history cleared.', 'info');
             });

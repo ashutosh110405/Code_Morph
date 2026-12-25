@@ -312,7 +312,7 @@
 
     <script src="ui.js"></script>
     <script>
-        document.addEventListener('DOMContentLoaded', () => {
+        document.addEventListener('DOMContentLoaded', async () => {
             const savedUser = JSON.parse(localStorage.getItem('codemorph_user') || 'null');
             if (savedUser) {
                 const n = document.getElementById('sidebar-name');
@@ -321,6 +321,52 @@
                 if (n && savedUser.name) n.textContent = savedUser.name;
                 if (e && savedUser.email) e.textContent = savedUser.email;
                 if (a && savedUser.initials) a.textContent = savedUser.initials;
+            }
+
+            const api = window.CodeMorphAPI;
+            if (api && api.isBackendAvailable()) {
+                const res = await api.request('/api/dashboard');
+                if (!res.offline && res.ok && res.data?.kpis) {
+                    const k = res.data.kpis;
+                    const values = document.querySelectorAll('.dash-kpi-grid .stat-box-value');
+                    if (values.length >= 4) {
+                        values[0].textContent = k.conversions ?? 0;
+                        values[1].textContent = k.ideRuns ?? 0;
+                        values[2].textContent = k.prompts ?? 0;
+                        values[3].textContent = k.files ?? 0;
+                    }
+                    const donutVal = document.querySelector('.dash-donut-val');
+                    if (donutVal && typeof k.idePassRate === 'number') {
+                        donutVal.textContent = `${k.idePassRate}%`;
+                    }
+                    const histRes = await api.request('/api/history?type=all');
+                    const recentList = document.querySelector('.dash-recent-list');
+                    if (recentList && histRes.ok && Array.isArray(histRes.data?.items) && histRes.data.items.length > 0) {
+                        const badgeMap = {
+                            conversion: ['type-conversion', 'Conversion'],
+                            ide: ['type-ide', 'Virtual IDE'],
+                            prompt: ['type-prompt', 'Prompt'],
+                            file: ['type-file', 'Saved File']
+                        };
+                        recentList.innerHTML = '';
+                        histRes.data.items.slice(0, 4).forEach(item => {
+                            const [cls, label] = badgeMap[item.type] || ['type-conversion', 'Activity'];
+                            const row = document.createElement('div');
+                            row.className = 'dash-recent-item';
+                            const b = document.createElement('span');
+                            b.className = `history-type-badge ${cls}`;
+                            b.textContent = label;
+                            const t = document.createElement('span');
+                            t.className = 'dash-recent-title';
+                            t.textContent = item.title || '';
+                            const tm = document.createElement('span');
+                            tm.className = 'history-time';
+                            tm.textContent = item.time || '';
+                            row.append(b, t, tm);
+                            recentList.appendChild(row);
+                        });
+                    }
+                }
             }
         });
     </script>
